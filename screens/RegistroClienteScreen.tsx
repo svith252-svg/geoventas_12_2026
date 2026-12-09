@@ -1,13 +1,12 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  View,
+import {  View,
   Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Modal,
   Platform,
   Switch,
 } from 'react-native';
@@ -947,7 +946,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
       </View>
 
       {/* Acciones ya existentes, agrupadas en un modal para móvil y escritorio con tema semántico. */}
-      <Modal
+      <AppModal legacyContent
         visible={!!clienteOpciones}
         transparent
         animationType="fade"
@@ -1032,12 +1031,12 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
             )}
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ========================================================================= */}
       {/* MODAL 1: REGISTRO DE NUEVO CLIENTE (SOLICITADO EN UN MODAL)               */}
       {/* ========================================================================= */}
-      <Modal
+      <AppModal legacyContent
         visible={newModalVisible}
         transparent={true}
         animationType="fade"
@@ -1308,12 +1307,12 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ========================================================================= */}
       {/* MODAL 2: ACTUALIZACIÓN DE DATOS PERSONALES DEL CLIENTE (SOLICITADO)       */}
       {/* ========================================================================= */}
-      <Modal
+      <AppModal legacyContent
         visible={editModalVisible}
         transparent={true}
         animationType="fade"
@@ -1573,7 +1572,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

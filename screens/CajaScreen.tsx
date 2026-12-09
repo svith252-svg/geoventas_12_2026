@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -7,7 +8,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  Modal,
   ActivityIndicator,
   Alert,
   Platform,
@@ -1089,7 +1089,7 @@ export const CajaScreen: React.FC = () => {
 
 
       {/* Modal Apertura de Turno de Caja Rediseñado */}
-      <Modal
+      <AppModal legacyContent
         visible={modalAperturaVisible}
         transparent
         animationType="fade"
@@ -1542,9 +1542,9 @@ export const CajaScreen: React.FC = () => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
-      <Modal
+      <AppModal legacyContent
         visible={modalCierreVisible}
         transparent
         animationType="fade"
@@ -1741,10 +1741,10 @@ export const CajaScreen: React.FC = () => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
       {/* Modal Desglose de Efectivo (TOTAL MONEDAS y TOTAL BILLETES) */}
-      <Modal
+      <AppModal legacyContent
         visible={modalMonederoVisible}
         transparent
         animationType="fade"
@@ -2012,10 +2012,10 @@ export const CajaScreen: React.FC = () => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
       {/* Modal Consulta Integral de Caja */}
-      <Modal
+      <AppModal legacyContent
         visible={modalConsultaVisible}
         transparent
         animationType="fade"
@@ -2369,9 +2369,9 @@ export const CajaScreen: React.FC = () => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
-      <Modal
+      <AppModal legacyContent
         visible={modalConfirmacionVisible}
         transparent
         animationType="fade"
@@ -2494,9 +2494,9 @@ export const CajaScreen: React.FC = () => {
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
-      <Modal
+      <AppModal legacyContent
         visible={modalProgresoVisible}
         transparent
         animationType="fade"
@@ -2629,7 +2629,7 @@ export const CajaScreen: React.FC = () => {
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
     </View>
   );
 };

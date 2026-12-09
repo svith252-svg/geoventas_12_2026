@@ -1,13 +1,12 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  View,
+import {  View,
   Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Modal,
   Platform,
 } from 'react-native';
 import { useResponsive } from '../hooks/useResponsive';
@@ -6850,7 +6849,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
       {/* ======================================================== */}
       {/* MODAL: BUSCAR / REGISTRAR CLIENTE                         */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalClienteVisible}
         transparent
         animationType="fade"
@@ -7146,12 +7145,12 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL: BUSCAR ASESOR                                      */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalAsesorVisible}
         transparent
         animationType="fade"
@@ -7308,12 +7307,12 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL: SELECCIONAR PROYECTO                               */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalProyectoVisible}
         transparent
         animationType="fade"
@@ -7370,7 +7369,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* MODAL: SELECCIONAR MANZANA */}
       <SeleccionarManzanaModal
@@ -7386,7 +7385,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
       {/* ======================================================== */}
       {/* MODAL: SELECCIONAR LOTE                                   */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalLoteVisible}
         transparent
         animationType="fade"
@@ -7487,12 +7486,12 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL: RECIBO OFICIAL                                     */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalReciboVisible}
         transparent={true}
         animationType="fade"
@@ -7825,12 +7824,12 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL: HISTORIAL DE PAGOS Y ESTADO DE CUOTAS              */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalHistorialVisible}
         transparent
         animationType="fade"
@@ -8080,11 +8079,11 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
       {/* ======================================================== */}
       {/* MODAL: EMISIÓN DE COMPROBANTE (BOLETA O FACTURA)         */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalEmisionComprobanteVisible}
         transparent
         animationType="fade"
@@ -8466,7 +8465,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

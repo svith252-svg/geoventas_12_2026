@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTheme } from '../services/themeService';
@@ -11,7 +12,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
-  Modal,
   Pressable,
   useWindowDimensions,
 } from 'react-native';
@@ -1047,7 +1047,7 @@ export default function ConfiguracionInicialScreen({
         </View>
       </View>
 
-      <Modal
+      <AppModal legacyContent
         visible={departamentoModalVisible}
         transparent
         animationType="fade"
@@ -1096,10 +1096,10 @@ export default function ConfiguracionInicialScreen({
             </ScrollView>
           </Pressable>
         </Pressable>
-      </Modal>
+      </AppModal>
 
       {/* Modal: usuarios asignados (móvil) */}
-      <Modal
+      <AppModal legacyContent
         visible={usuariosModal && !esAncho}
         transparent
         animationType="slide"
@@ -1117,7 +1117,7 @@ export default function ConfiguracionInicialScreen({
             <View style={{ height: 360 }}>{renderUsuarios()}</View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

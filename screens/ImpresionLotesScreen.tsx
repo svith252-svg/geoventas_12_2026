@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
@@ -11,7 +12,6 @@ import {
   Platform,
   Image,
   Alert,
-  Modal,
   Switch,
 } from 'react-native';
 import { Colors } from '../constants/Colors';
@@ -4611,7 +4611,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         </View>
       </View>
 
-      <Modal visible={fechaEditando !== null} transparent animationType="fade" onRequestClose={() => setFechaEditando(null)}>
+      <AppModal legacyContent visible={fechaEditando !== null} transparent animationType="fade" onRequestClose={() => setFechaEditando(null)}>
         <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}><View style={[styles.modalCard, { maxWidth: 400 }]}>
           <View style={styles.modalHeader}><Text style={styles.modalHeaderTitle}>{fechaEditando === 'desde' ? 'Fecha inicial' : 'Fecha final'}</Text><TouchableOpacity accessibilityLabel="Cerrar calendario" style={styles.modalCloseBtn} onPress={() => setFechaEditando(null)}><X size={20} color={tokens.texto} /></TouchableOpacity></View>
           <ScrollView style={{ maxHeight: Math.max(100, windowHeight - 200) }}>
@@ -4639,9 +4639,9 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             <TouchableOpacity style={styles.commandButton} onPress={() => { const today = new Date(); setMesCalendario(new Date(today.getFullYear(), today.getMonth(), 1)); }}><Text style={styles.commandText}>Ir a hoy</Text></TouchableOpacity>
           </View>
         </View></View>
-      </Modal>
+      </AppModal>
       {/* Formularios acotados; cabecera y cierre siempre visibles. */}
-      <Modal visible={mostrarFiltros && !fechaEditando && !modalProyectoVisible && !modalManzanaVisible && !modalLoteVisible && !modalClienteVisible && !modalAsesorVisible}
+      <AppModal legacyContent visible={mostrarFiltros && !fechaEditando && !modalProyectoVisible && !modalManzanaVisible && !modalLoteVisible && !modalClienteVisible && !modalAsesorVisible}
         transparent animationType="fade" onRequestClose={() => setMostrarFiltros(false)}>
         <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 860 }]}>
@@ -4718,8 +4718,8 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
-      <Modal visible={modalTiposReporte} transparent animationType="fade" onRequestClose={() => setModalTiposReporte(false)}>
+      </AppModal>
+      <AppModal legacyContent visible={modalTiposReporte} transparent animationType="fade" onRequestClose={() => setModalTiposReporte(false)}>
         <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 480 }]}>
             <View style={styles.modalHeader}>
@@ -4740,12 +4740,12 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL PARA SELECCIONAR PROYECTO                          */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalProyectoVisible}
         transparent
         animationType="fade"
@@ -4870,12 +4870,12 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL PARA SELECCIONAR MANZANA                           */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalManzanaVisible}
         transparent
         animationType="fade"
@@ -4996,12 +4996,12 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL PARA SELECCIONAR LOTE                              */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalLoteVisible}
         transparent
         animationType="fade"
@@ -5142,12 +5142,12 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL PARA SELECCIONAR CLIENTE                           */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalClienteVisible}
         transparent
         animationType="fade"
@@ -5272,12 +5272,12 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL PARA SELECCIONAR ASESOR                            */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalAsesorVisible}
         transparent
         animationType="fade"
@@ -5402,12 +5402,12 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL CONFIGURACIÓN / VISTA DE DATOS DE LA EMPRESA        */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalEmpresaVisible}
         transparent
         animationType="fade"
@@ -5490,7 +5490,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

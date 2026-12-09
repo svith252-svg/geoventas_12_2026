@@ -1,10 +1,9 @@
+import AppModal from './AppModal';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
+import {  View,
   Text,
   TouchableOpacity,
   Pressable,
-  Modal,
   StyleSheet,
   Platform,
   StyleProp,
@@ -119,7 +118,7 @@ export function ModalSelectorVista({
       </TouchableOpacity>
 
       {/* Modal desplegable con cierre táctil inmediato al primer toque fuera */}
-      <Modal
+      <AppModal legacyContent
         visible={visible}
         transparent
         animationType="fade"
@@ -252,7 +251,7 @@ export function ModalSelectorVista({
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </>
   );
 }

@@ -1,6 +1,6 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useMemo, useState, useRef } from 'react';
-import {
-  View,
+import {  View,
   Text,
   StyleSheet,
   TextInput,
@@ -10,7 +10,6 @@ import {
   ScrollView,
   ActivityIndicator,
   ImageBackground,
-  Modal,
   Image,
 } from 'react-native';
 import CustomModal from '../components/CustomModal';
@@ -1009,7 +1008,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
       {/* ==================================================== */}
       {/* MODAL: SELECCIÓN DE EMPRESA CUANDO ESTÁ EN > 1 EMPRESA */}
       {/* ==================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalEmpresaVisible}
         transparent
         animationType="fade"
@@ -1171,7 +1170,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* Modal integrado para alertas, errores y confirmaciones */}
       <CustomModal

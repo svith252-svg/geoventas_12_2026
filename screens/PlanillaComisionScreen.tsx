@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
   ActivityIndicator,
   TextInput,
-  Modal,
 } from 'react-native';
 import {
   Receipt,
@@ -2915,7 +2914,7 @@ export const PlanillaComisionScreen: React.FC<PlanillaComisionScreenProps> = ({
       </AppModal>
 
       {/* MODAL: CLAVE ESPECIAL */}
-      <Modal visible={showClaveModal} transparent animationType="fade" onRequestClose={cerrarClaveModal}>
+      <AppModal legacyContent visible={showClaveModal} transparent animationType="fade" onRequestClose={cerrarClaveModal}>
         <TouchableOpacity style={styles.claveOverlay} activeOpacity={1} onPress={cerrarClaveModal}>
           <View style={styles.claveBox} onStartShouldSetResponder={() => true}>
             <View style={styles.claveHeader}>
@@ -2966,7 +2965,7 @@ export const PlanillaComisionScreen: React.FC<PlanillaComisionScreenProps> = ({
             </View>
           </View>
         </TouchableOpacity>
-      </Modal>
+      </AppModal>
 
       <Toast visible={toastVisible} message={toastMsg} type={toastType} onDismiss={() => setToastVisible(false)} />
     </View>

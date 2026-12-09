@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
@@ -9,7 +10,6 @@ import {
   ScrollView,
   Platform,
   Alert,
-  Modal as RNModal,
 } from 'react-native';
 import { useResponsive } from '../hooks/useResponsive';
 import {
@@ -906,7 +906,7 @@ export const IngresosDiariosScreen: React.FC<{
       />
 
       {/* ===== MODAL DE CONFIRMACIÓN DE REGISTRO ===== */}
-      <RNModal
+      <AppModal legacyContent
         visible={successModal.visible}
         transparent
         animationType="fade"
@@ -960,7 +960,7 @@ export const IngresosDiariosScreen: React.FC<{
             </TouchableOpacity>
           </View>
         </View>
-      </RNModal>
+      </AppModal>
 
       {/* ===== CONTENIDO SIN SCROLL DE PÁGINA ===== */}
       <View style={[styles.contenido, isMobile && styles.contenidoMovil]}>

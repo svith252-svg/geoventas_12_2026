@@ -1,9 +1,9 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   ScrollView,
   Text,
   TextInput,
@@ -331,7 +331,7 @@ export default function DepartamentoScreen({ onNavigate }: DepartamentoScreenPro
         onDismiss={() => setToastVisible(false)}
       />
 
-      <Modal
+      <AppModal legacyContent
         visible={modalVisible}
         transparent
         animationType="fade"
@@ -392,7 +392,7 @@ export default function DepartamentoScreen({ onNavigate }: DepartamentoScreenPro
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       <ScrollView contentContainerStyle={[styles.content, estiloScrollContenido]}>
         <View style={styles.header}>

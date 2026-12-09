@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   StyleSheet,
@@ -6,11 +7,10 @@ import {
   TouchableOpacity,
   Pressable,
   SafeAreaView,
-  Modal,
   Platform,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useResponsive } from '../constants/Layout';
+import { Layout, ProveedorSidebarLayout, useResponsive } from '../constants/Layout';
 import { Colors } from '../constants/Colors';
 import {
   Home,
@@ -150,11 +150,24 @@ export const MasterPage: React.FC<MasterPageProps> = ({
 
   // En entorno web y pantallas medianas/grandes (>= 720 px), el panel izquierdo actúa como Master Page permanente
   const isMasterWeb = Platform.OS === 'web' && !isMobile;
-
   // Medidas y anchos responsivos estándar del navegador lateral
   const medidasSidebar = useMemo(
     () => obtenerMedidasNavegadorLateral(width, height),
     [width, height]
+  );
+
+  const anchoSidebarEfectivo = isMasterWeb
+    ? sidebarColapsada
+      ? Layout.sidebarCollapsedWidth
+      : medidasSidebar.anchoPanel
+    : 0;
+  const estadoSidebarLayout = useMemo(
+    () => ({
+      sidebarColapsada,
+      anchoPanelSidebar: anchoSidebarEfectivo,
+      sidebarVisible: isMasterWeb,
+    }),
+    [sidebarColapsada, anchoSidebarEfectivo, isMasterWeb]
   );
 
   const esOwner = esUsuarioOwner(user);
@@ -436,7 +449,7 @@ export const MasterPage: React.FC<MasterPageProps> = ({
 
       {/* Menú Drawer flotante solo para móvil o pantallas estrechas */}
       {!isMasterWeb && !esGerente && (
-        <Modal
+        <AppModal legacyContent
           visible={menuVisible}
           transparent
           animationType="fade"
@@ -468,7 +481,7 @@ export const MasterPage: React.FC<MasterPageProps> = ({
               />
             </View>
           </View>
-        </Modal>
+        </AppModal>
       )}
 
       {/* Contenedor Principal (Master Page en Web/Desktop, columna en Mobile) */}
@@ -484,8 +497,10 @@ export const MasterPage: React.FC<MasterPageProps> = ({
             style={[
               styles.masterSidebar,
               {
-                width: sidebarColapsada ? 0 : medidasSidebar.anchoPanel,
-                display: sidebarColapsada ? 'none' : 'flex',
+                width: sidebarColapsada
+                  ? Layout.sidebarCollapsedWidth
+                  : medidasSidebar.anchoPanel,
+                overflow: sidebarColapsada ? 'hidden' : 'visible',
                 backgroundColor: tokens.barraFondo,
                 borderRightColor: tokens.barraBorde,
               },
@@ -580,9 +595,11 @@ export const MasterPage: React.FC<MasterPageProps> = ({
           {/* CUERPO PRINCIPAL: MARCO GLOBAL CORPORATIVO               */}
           {/* ======================================================== */}
           <View style={[styles.mainContent, { backgroundColor: tokens.fondo }]}>
-            <MarcoPagina pantallaActual={activeSubScreen || currentTab}>
-              {children}
-            </MarcoPagina>
+            <ProveedorSidebarLayout value={estadoSidebarLayout}>
+              <MarcoPagina pantallaActual={activeSubScreen || currentTab}>
+                {children}
+              </MarcoPagina>
+            </ProveedorSidebarLayout>
           </View>
 
           {/* Barra de Navegación Inferior (FAB Speed Dial) — solo móvil, todas las pantallas */}

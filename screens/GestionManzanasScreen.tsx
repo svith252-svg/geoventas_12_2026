@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import React, {
   useCallback,
   useEffect,
@@ -5,10 +6,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   FlatList,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -996,7 +995,7 @@ export default function GestionManzanasScreen({
       </View>
 
       {/* Selector de proyectos con búsqueda y scroll interno. */}
-      <Modal
+      <AppModal legacyContent
         visible={projectModalVisible}
         transparent
         animationType={modalAsSheet ? 'slide' : 'fade'}
@@ -1131,7 +1130,7 @@ export default function GestionManzanasScreen({
             )}
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

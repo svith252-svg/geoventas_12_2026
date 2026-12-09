@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import React, {
   useCallback,
   useEffect,
@@ -5,11 +6,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -968,7 +967,7 @@ export default function DashboardScreen({
       {/* =====================================================
           10. MODAL: CONSULTA, ACCIONES Y CONFIRMACIÓN
           ===================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalView !== null}
         transparent
         animationType="fade"
@@ -1209,7 +1208,7 @@ export default function DashboardScreen({
             </View>
           ) : null}
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
     </ScrollView>
   );
 }

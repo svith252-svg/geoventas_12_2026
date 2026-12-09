@@ -1,9 +1,8 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -207,7 +206,7 @@ function SmallModal({
   const compact = isMobile;
 
   return (
-    <Modal
+    <AppModal legacyContent
       visible={visible}
       transparent
       animationType={compact ? 'slide' : 'fade'}
@@ -252,7 +251,7 @@ function SmallModal({
           {children}
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

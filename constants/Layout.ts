@@ -348,15 +348,17 @@ export function useMarcoContenido(
   const colapsadaEfectiva =
     sidebarColapsada !== undefined ? sidebarColapsada : estadoSidebar.sidebarColapsada;
   const anchoPanelSidebar = estadoSidebar.anchoPanelSidebar;
+  const sidebarVisible = estadoSidebar.sidebarVisible;
 
   return useMemo(() => {
     const esEscritorioWeb =
       Platform.OS === 'web' && width >= Layout.breakpoints.tabletMin;
-    const anchoSidebarADescontar = colapsadaEfectiva
-      ? 0
-      : anchoPanelSidebar > 0
-      ? anchoPanelSidebar
-      : Layout.sidebarWidth;
+    const anchoSidebarADescontar =
+      esEscritorioWeb && sidebarVisible
+        ? colapsadaEfectiva
+          ? anchoPanelSidebar || Layout.sidebarCollapsedWidth
+          : anchoPanelSidebar || Layout.sidebarWidth
+        : 0;
     const anchoReal =
       anchoPersonalizado ||
       (esEscritorioWeb ? Math.max(360, width - anchoSidebarADescontar) : width);
@@ -375,6 +377,7 @@ export function useMarcoContenido(
     anchoPersonalizado,
     colapsadaEfectiva,
     anchoPanelSidebar,
+    sidebarVisible,
     incluirInsetSuperior,
     insets.top,
     insets.bottom,

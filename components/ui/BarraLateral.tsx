@@ -1,6 +1,6 @@
+import AppModal from './AppModal';
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  View,
+import {  View,
   Text,
   StyleSheet,
   ScrollView,
@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Platform,
   useWindowDimensions,
-  Modal,
   TextInput,
   ActivityIndicator,
   Alert,
@@ -1244,7 +1243,7 @@ export const BarraLateral: React.FC<BarraLateralProps> = ({
       </Pressable>
 
       {/* 4.5 MODAL PARA CAMBIO DE CONTRASEÑA */}
-      <Modal
+      <AppModal legacyContent
         visible={modalClaveVisible}
         transparent
         animationType="fade"
@@ -1338,7 +1337,7 @@ export const BarraLateral: React.FC<BarraLateralProps> = ({
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 };

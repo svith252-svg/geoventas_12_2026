@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
@@ -9,7 +10,6 @@ import {
   ScrollView,
   Platform,
   Alert,
-  Modal,
   ActivityIndicator,
   useWindowDimensions,
   Pressable,
@@ -1060,7 +1060,7 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
       {/* ======================================================== */}
       {/* MODAL DE CONFIGURACIÓN DE SEPARADORES NUMÉRICOS         */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={showConfigModal}
         transparent={true}
         animationType="fade"
@@ -1199,12 +1199,12 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL / POPUP FLOTANTE DE SELECCIÓN DE FECHA (DATEPICKER) */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={showDatePicker}
         transparent={true}
         animationType="fade"
@@ -1287,7 +1287,7 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* Cabecera Superior */}
       <View style={[styles.header, { backgroundColor: tokens.superficie, borderBottomColor: tokens.borde }]}>
@@ -1401,7 +1401,7 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
       </View>
 
 
-      <Modal visible={modalParametros && !showDatePicker} transparent animationType="fade" onRequestClose={() => setModalParametros(false)}>
+      <AppModal legacyContent visible={modalParametros && !showDatePicker} transparent animationType="fade" onRequestClose={() => setModalParametros(false)}>
         <View style={styles.modalBackdrop}>
           <View style={[styles.configModalContainer, { maxWidth: 760 }]}>
             <View style={styles.configModalHeader}>
@@ -1774,8 +1774,8 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
             </View>
           </View>
         </View>
-      </Modal>
-      <Modal visible={modalFiltros} transparent animationType="fade" onRequestClose={() => setModalFiltros(false)}>
+      </AppModal>
+      <AppModal legacyContent visible={modalFiltros} transparent animationType="fade" onRequestClose={() => setModalFiltros(false)}>
         <View style={styles.modalBackdrop}><View style={[styles.configModalContainer, { maxWidth: 720 }]}>
           <View style={styles.configModalHeader}><Text style={styles.configModalTitle}>Buscar simulaciones</Text><TouchableOpacity accessibilityLabel="Cerrar filtros" style={styles.closeButton} onPress={() => setModalFiltros(false)}><X size={20} color={tokens.texto} /></TouchableOpacity></View>
           <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: altoFormulario }}>
@@ -1900,8 +1900,8 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
           </ScrollView>
           <View style={styles.configModalFooter}><TouchableOpacity style={styles.headerActionBtn} onPress={() => setModalFiltros(false)}><Text style={styles.headerActionText}>Ver resultados</Text></TouchableOpacity></View>
         </View></View>
-      </Modal>
-      <Modal visible={simulacionAcciones !== null} transparent animationType="fade" onRequestClose={() => setSimulacionAcciones(null)}>
+      </AppModal>
+      <AppModal legacyContent visible={simulacionAcciones !== null} transparent animationType="fade" onRequestClose={() => setSimulacionAcciones(null)}>
         <View style={styles.modalBackdrop}><View style={[styles.configModalContainer, { maxWidth: 400 }]}>
           <View style={styles.configModalHeader}><Text style={styles.configModalTitle}>{simulacionAcciones?.codigo || 'Opciones de simulación'}</Text><TouchableOpacity accessibilityLabel="Cerrar opciones" style={styles.closeButton} onPress={() => setSimulacionAcciones(null)}><X size={20} color={tokens.texto} /></TouchableOpacity></View>
           <View style={styles.modalFormContent}>
@@ -1922,7 +1922,7 @@ export const SimuladorCreditoScreen: React.FC<SimuladorCreditoScreenProps> = ({ 
             <TouchableOpacity style={styles.headerActionBtn} onPress={() => { if (simulacionAcciones) { const selected = simulacionAcciones; setSimulacionAcciones(null); handleEliminarSimulacion(selected); } }}><Trash2 size={16} color={tokens.texto} /><Text style={styles.headerActionText}>Eliminar simulación</Text></TouchableOpacity>
           </View>
         </View></View>
-      </Modal>
+      </AppModal>
 
       {/* Banner de Mensaje Toast */}
       {!!toastMensaje && (

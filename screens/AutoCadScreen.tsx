@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import React, {
   useCallback,
   useEffect,
@@ -5,10 +6,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   Linking,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -333,7 +332,7 @@ function ModalShell({
   children,
 }: ModalShellProps) {
   return (
-    <Modal
+    <AppModal legacyContent
       visible={visible}
       transparent
       animationType={compact ? 'slide' : 'fade'}
@@ -377,7 +376,7 @@ function ModalShell({
           {!!footer && <View style={styles.modalFooter}>{footer}</View>}
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

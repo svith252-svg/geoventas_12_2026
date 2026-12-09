@@ -1,8 +1,7 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -767,7 +766,7 @@ export default function OtrasConfiguracionesScreen({ onBack }: ScreenProps & { o
       )}
 
       {/* EDICIÓN EN MODALES. El scroll ocurre en el modal, nunca en la página. */}
-      <Modal visible={!!activeEditor} transparent animationType="fade" onRequestClose={() => setActiveEditor(null)}>
+      <AppModal legacyContent visible={!!activeEditor} transparent animationType="fade" onRequestClose={() => setActiveEditor(null)}>
         <KeyboardAvoidingView
           style={s.modalOverlay}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -1052,10 +1051,10 @@ export default function OtrasConfiguracionesScreen({ onBack }: ScreenProps & { o
             </View>
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
       {/* CONFIRMACIÓN PARA RESTABLECER: no escribe en el servidor hasta guardar. */}
-      <Modal visible={showResetConfirm} transparent animationType="fade" onRequestClose={() => setShowResetConfirm(false)}>
+      <AppModal legacyContent visible={showResetConfirm} transparent animationType="fade" onRequestClose={() => setShowResetConfirm(false)}>
         <View style={s.modalOverlay}>
           <View style={s.noticeBox}>
             <View style={s.noticeIcon}><RotateCcw size={23} color={ui.primary} /></View>
@@ -1067,10 +1066,10 @@ export default function OtrasConfiguracionesScreen({ onBack }: ScreenProps & { o
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* PROCESO DE GUARDADO */}
-      <Modal visible={isSaving} transparent animationType="fade" onRequestClose={() => { }}>
+      <AppModal legacyContent visible={isSaving} transparent animationType="fade" onRequestClose={() => { }}>
         <View style={s.modalOverlay}>
           <View style={s.noticeBox}>
             <ActivityIndicator color={ui.primary} size="large" />
@@ -1078,10 +1077,10 @@ export default function OtrasConfiguracionesScreen({ onBack }: ScreenProps & { o
             <Text style={s.noticeMessage}>{saveStage || 'Procesando solicitud...'}</Text>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* NOTIFICACIÓN: contenido desplazable dentro del modal si el texto es largo. */}
-      <Modal visible={!!notice && !isSaving} transparent animationType="fade" onRequestClose={() => setNotice(null)}>
+      <AppModal legacyContent visible={!!notice && !isSaving} transparent animationType="fade" onRequestClose={() => setNotice(null)}>
         <View style={s.modalOverlay}>
           <View style={s.noticeBox}>
             <View style={[s.noticeIcon, notice?.type === 'success' && s.noticeSuccess, notice?.type === 'error' && s.noticeError]}>
@@ -1096,7 +1095,7 @@ export default function OtrasConfiguracionesScreen({ onBack }: ScreenProps & { o
             </TouchableOpacity>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
@@ -7,7 +8,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  Modal,
   ActivityIndicator,
   Alert,
   Platform,
@@ -2155,7 +2155,7 @@ export default function PagosScreen({ onNavigate: _onNavigate, onBack: _onBack }
       {/* ======================================================== */}
       {/* MODAL: BUSCAR Y FILTRAR EGRESOS                          */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalFiltrosVisible}
         transparent={true}
         animationType="fade"
@@ -2361,12 +2361,12 @@ export default function PagosScreen({ onNavigate: _onNavigate, onBack: _onBack }
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL: REGISTRAR NUEVO EGRESO                            */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalCrearVisible}
         transparent={true}
         animationType="fade"
@@ -2602,13 +2602,13 @@ export default function PagosScreen({ onNavigate: _onNavigate, onBack: _onBack }
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ======================================================== */}
       {/* MODAL DE RECIBO / COMPROBANTE DE EGRESO                  */}
       {/* ======================================================== */}
       {egresoSeleccionado && (
-        <Modal
+        <AppModal legacyContent
           visible={reciboModalVisible}
           transparent={true}
           animationType="fade"
@@ -2714,7 +2714,7 @@ export default function PagosScreen({ onNavigate: _onNavigate, onBack: _onBack }
               </View>
             </ScrollView>
           </View>
-        </Modal>
+        </AppModal>
       )}
 
       {/* Modal Estándar de Alertas y Confirmaciones */}

@@ -1,10 +1,9 @@
+import AppModal from './AppModal';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import {
-  View,
+import {  View,
   Text,
   TouchableOpacity,
   Pressable,
-  Modal,
   ScrollView,
   StyleSheet,
   Platform,
@@ -237,7 +236,7 @@ export function ModalSeleccionConBuscador({
   );
 
   return (
-    <Modal
+    <AppModal legacyContent
       visible={visible}
       transparent
       animationType="none"
@@ -483,7 +482,7 @@ export function ModalSeleccionConBuscador({
           </ScrollView>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

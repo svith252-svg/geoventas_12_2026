@@ -1,13 +1,12 @@
+import AppModal from '../components/ui/AppModal';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import {
-  View,
+import {  View,
   Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Modal,
   Platform,
   Switch,
 } from 'react-native';
@@ -918,7 +917,7 @@ export default function RegistroAsesorScreen({ onBack, onNavigate }: RegistroAse
       {/* ========================================================================= */}
       {/* MODAL 1: REGISTRAR NUEVO ASESOR (PROPIO MODAL)                            */}
       {/* ========================================================================= */}
-      <Modal
+      <AppModal legacyContent
         visible={modalNuevoVisible}
         transparent={true}
         animationType="fade"
@@ -1084,12 +1083,12 @@ export default function RegistroAsesorScreen({ onBack, onNavigate }: RegistroAse
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* ========================================================================= */}
       {/* MODAL 2: EDITAR DATOS DEL ASESOR (PROPIO MODAL)                           */}
       {/* ========================================================================= */}
-      <Modal
+      <AppModal legacyContent
         visible={modalEditarVisible}
         transparent={true}
         animationType="fade"
@@ -1255,7 +1254,7 @@ export default function RegistroAsesorScreen({ onBack, onNavigate }: RegistroAse
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

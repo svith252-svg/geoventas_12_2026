@@ -5,12 +5,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   FlatList,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -2398,7 +2396,7 @@ export default function RegistroProyectoScreen({
           MODAL DE BÚSQUEDA
           Las coincidencias tienen su propio scroll.
          ================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={showSearchModal}
         transparent
         animationType="fade"
@@ -2537,7 +2535,7 @@ export default function RegistroProyectoScreen({
             )}
           </View>
         </KeyboardAvoidingView>
-      </Modal>
+      </AppModal>
 
       {/* ==================================================
           FORMULARIO DE REGISTRO Y EDICIÓN
@@ -3327,7 +3325,7 @@ export default function RegistroProyectoScreen({
         </AppModal.Footer>
       </AppModal>
 
-      <Modal
+      <AppModal legacyContent
         visible={mostrarRevisionPlano}
         transparent
         animationType="fade"
@@ -3398,7 +3396,7 @@ export default function RegistroProyectoScreen({
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       <ImportarPlanoModal
         visible={showImportarModal}
@@ -3411,7 +3409,7 @@ export default function RegistroProyectoScreen({
       />
 
       {/* Modal de Avance / Progreso al guardar */}
-      <Modal visible={progressVisible} transparent animationType="fade">
+      <AppModal legacyContent visible={progressVisible} transparent animationType="fade">
         <View style={styles.progressModalOverlay}>
           <View
             style={[
@@ -3498,7 +3496,7 @@ export default function RegistroProyectoScreen({
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       <AppModal
         visible={modalMontoPromedioVisible}

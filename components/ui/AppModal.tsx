@@ -13,6 +13,7 @@ import {
   StyleProp,
   ViewStyle,
   TextStyle,
+  ModalProps,
 } from 'react-native';
 import { X } from 'lucide-react-native';
 import { Layout, useResponsive } from '../../constants/Layout';
@@ -21,15 +22,21 @@ import { useTheme } from '../../services/themeService';
 
 export type AppModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
-export interface AppModalProps {
+export interface AppModalProps
+  extends Omit<ModalProps, 'children' | 'visible' | 'onRequestClose'> {
   visible: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onRequestClose?: () => void;
   size?: AppModalSize;
   maxWidth?: number | string;
+  fullWidth?: boolean;
+  hideHeader?: boolean;
+  scrollable?: boolean;
+  legacyContent?: boolean;
   cardStyle?: StyleProp<ViewStyle>;
   closeOnOverlayPress?: boolean;
   children: React.ReactNode;
-  animationType?: 'fade' | 'none';
+  animationType?: ModalProps['animationType'];
   accessibilityLabel?: string;
   title?: string;
   subtitle?: string;
@@ -63,8 +70,13 @@ interface AppModalFooterProps {
 export function AppModal({
   visible,
   onClose,
+  onRequestClose,
   size = 'md',
   maxWidth,
+  fullWidth = false,
+  hideHeader = false,
+  scrollable = false,
+  legacyContent = false,
   cardStyle,
   closeOnOverlayPress = true,
   children,
@@ -74,8 +86,12 @@ export function AppModal({
   icon,
   footer,
   showCloseButton = true,
+  transparent,
+  animationType,
+  ...nativeModalProps
 }: AppModalProps) {
-  const { width, height, isMobile } = useResponsive();
+  const { isMobile } = useResponsive();
+  const handleClose = onClose || onRequestClose || (() => {});
   const theme = useTheme();
   const tokens = theme.tokens;
 
@@ -120,7 +136,7 @@ export function AppModal({
     const handleKeyDown = (e: any) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        handleClose();
       }
     };
 
@@ -128,12 +144,33 @@ export function AppModal({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [visible, onClose]);
+  }, [visible, handleClose]);
 
   if (!visible) return null;
 
+  if (legacyContent) {
+    return (
+      <Modal
+        {...nativeModalProps}
+        visible={visible}
+        transparent={transparent}
+        animationType={animationType}
+        onRequestClose={handleClose}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.keyboardContainer}
+        >
+          <View style={styles.legacyContent}>{children}</View>
+        </KeyboardAvoidingView>
+      </Modal>
+    );
+  }
+
   const resolvedMaxWidth =
-    maxWidth !== undefined
+    fullWidth
+      ? '100%'
+      : maxWidth !== undefined
       ? maxWidth
       : isMobile
         ? '100%'
@@ -143,10 +180,11 @@ export function AppModal({
 
   return (
     <Modal
+      {...nativeModalProps}
       visible={visible}
-      transparent
-      animationType="none"
-      onRequestClose={onClose}
+      transparent={transparent ?? true}
+      animationType={animationType ?? 'none'}
+      onRequestClose={handleClose}
       accessibilityViewIsModal
       accessibilityLabel={accessibilityLabel}
     >
@@ -171,7 +209,7 @@ export function AppModal({
           ]}
         >
           {/* Cierre al presionar fondo si está habilitado */}
-          <TouchableWithoutFeedback onPress={closeOnOverlayPress ? onClose : undefined}>
+          <TouchableWithoutFeedback onPress={closeOnOverlayPress ? handleClose : undefined}>
             <View style={StyleSheet.absoluteFill} />
           </TouchableWithoutFeedback>
 
@@ -192,6 +230,7 @@ export function AppModal({
                     {
                       borderColor,
                       maxWidth: resolvedMaxWidth as any,
+                      ...(fullWidth ? { width: '100%' } : {}),
                       transform: [{ scale: animScale }],
                       ...(Platform.OS === 'web' ? { boxShadow: tokens.sombraMedia } : {}),
                     },
@@ -199,16 +238,27 @@ export function AppModal({
               cardStyle,
             ]}
           >
-            {title ? (
+            {title && !hideHeader ? (
               <Header
                 title={title}
                 subtitle={subtitle}
                 icon={icon}
-                onClose={onClose}
+                onClose={handleClose}
                 showCloseButton={showCloseButton}
               />
             ) : null}
-            {children}
+            {scrollable ? (
+              <ScrollView
+                style={styles.bodyScroll}
+                contentContainerStyle={styles.bodyScrollContent}
+                keyboardShouldPersistTaps="handled"
+                nestedScrollEnabled
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              children
+            )}
             {footer ? <Footer>{footer}</Footer> : null}
           </Animated.View>
         </Animated.View>
@@ -347,6 +397,11 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
+  },
+  legacyContent: {
+    flex: 1,
+    width: '100%',
+    maxWidth: '100%',
   },
   overlayDesktop: {
     justifyContent: 'center',

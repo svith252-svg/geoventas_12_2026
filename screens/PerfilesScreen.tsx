@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -10,7 +11,6 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  Modal,
   Pressable,
 } from 'react-native';
 import { useResponsive } from '../hooks/useResponsive';
@@ -826,7 +826,7 @@ export const PerfilesScreen: React.FC = () => {
       </View>
 
       {/* ═════ MODAL: selector de usuario (móvil) ═════ */}
-      <Modal
+      <AppModal legacyContent
         visible={modalUsuarios}
         transparent
         animationType="slide"
@@ -847,10 +847,10 @@ export const PerfilesScreen: React.FC = () => {
             <View style={{ height: 320 }}>{listaUsuarios(() => setModalUsuarios(false))}</View>
           </Pressable>
         </Pressable>
-      </Modal>
+      </AppModal>
 
       {/* ═════ MODAL: plantillas / acciones rápidas ═════ */}
-      <Modal
+      <AppModal legacyContent
         visible={modalPresets}
         transparent
         animationType="fade"
@@ -890,7 +890,7 @@ export const PerfilesScreen: React.FC = () => {
             ))}
           </Pressable>
         </Pressable>
-      </Modal>
+      </AppModal>
     </View>
   );
 };

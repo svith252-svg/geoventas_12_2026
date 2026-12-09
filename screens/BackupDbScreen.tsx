@@ -1,9 +1,9 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -608,7 +608,7 @@ export default function BackupDbScreen({ user: propUser, onBack }: BackupDbScree
       </View>
 
       {/* MODALES · sin nuevas librerias, con temas semanticos aplicados */}
-      <Modal visible={modal !== null} transparent animationType="fade" onRequestClose={closeModal} statusBarTranslucent>
+      <AppModal legacyContent visible={modal !== null} transparent animationType="fade" onRequestClose={closeModal} statusBarTranslucent>
         <View style={s.modalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeModal} accessibilityLabel="Cerrar ventana" />
           <View style={[s.modalPanel, { maxHeight: modalMaxHeight }, small && s.modalPanelSmall]}>
@@ -624,7 +624,7 @@ export default function BackupDbScreen({ user: propUser, onBack }: BackupDbScree
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

@@ -1,6 +1,6 @@
+import AppModal from '../components/ui/AppModal';
 ﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
-import {
-  View,
+import {  View,
   Text,
   StyleSheet,
   ScrollView,
@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   Platform,
   Alert,
-  Modal,
   Pressable,
   useWindowDimensions,
 } from 'react-native';
@@ -835,7 +834,7 @@ export default function EmpresaScreen({ onBack }: EmpresaScreenProps) {
       </View>
 
       {/* ═════ Modal: empresa activa (móvil) ═════ */}
-      <Modal
+      <AppModal legacyContent
         visible={listaVisible && !esAncho}
         transparent
         animationType="slide"
@@ -860,7 +859,7 @@ export default function EmpresaScreen({ onBack }: EmpresaScreenProps) {
             <View style={{ height: 380 }}>{renderEmpresas(true)}</View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
       {/* Modal de Información y Confirmación */}
       <CustomModal
         visible={modalVisible}

@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import React, {
   useCallback,
   useEffect,
@@ -5,10 +6,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  ActivityIndicator,
+import {  ActivityIndicator,
   FlatList,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -232,7 +231,7 @@ function ModalBase({
   const mobile = isMobile;
 
   return (
-    <Modal
+    <AppModal legacyContent
       visible={visible}
       transparent
       animationType={mobile ? 'slide' : 'fade'}
@@ -274,7 +273,7 @@ function ModalBase({
           {!!footer && <View style={styles.modalFooter}>{footer}</View>}
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

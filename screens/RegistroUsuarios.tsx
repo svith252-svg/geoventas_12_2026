@@ -1,3 +1,4 @@
+import AppModal from '../components/ui/AppModal';
 import { VentanaModal } from '../components/ui/VentanaModal';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -8,7 +9,6 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Modal,
   Alert,
   Switch,
   Platform,
@@ -589,7 +589,7 @@ export default function RegistroUsuarios({ onBack }: RegistroUsuariosProps) {
       {/* ======================================================== */}
       {/* MODAL CREAR / EDITAR USUARIO                             */}
       {/* ======================================================== */}
-      <Modal
+      <AppModal legacyContent
         visible={modalVisible}
         transparent
         animationType="fade"
@@ -770,7 +770,7 @@ export default function RegistroUsuarios({ onBack }: RegistroUsuariosProps) {
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }
