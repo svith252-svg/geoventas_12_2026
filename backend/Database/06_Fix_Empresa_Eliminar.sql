@@ -1,0 +1,9 @@
+CREATE OR ALTER PROCEDURE dbo.sp_Empresa_Eliminar
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DELETE FROM dbo.Empresa WHERE Id = @Id;
+    SELECT @@ROWCOUNT;
+END;
+GO

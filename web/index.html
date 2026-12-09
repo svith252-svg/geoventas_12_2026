@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" class="notranslate" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="google" content="notranslate" />
+    <meta name="googlebot" content="notranslate" />
+    <title>GeoVentas - Terrenos que construyen historias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet" />
+
+    <!-- Script de aplicación pre-pintado y blindaje contra extensiones / Google Translate -->
+    <script>
+      (function() {
+        // Blindaje contra errores 'insertBefore' y 'removeChild' provocados por traductor del navegador o extensiones
+        try {
+          if (typeof Node !== 'undefined' && Node.prototype) {
+            var origInsertBefore = Node.prototype.insertBefore;
+            Node.prototype.insertBefore = function(nuevoNodo, nodoReferencia) {
+              if (nodoReferencia && nodoReferencia.parentNode !== this) {
+                if (nodoReferencia.parentNode) {
+                  return nodoReferencia.parentNode.insertBefore(nuevoNodo, nodoReferencia);
+                }
+                return this.appendChild(nuevoNodo);
+              }
+              return origInsertBefore.apply(this, arguments);
+            };
+
+            var origRemoveChild = Node.prototype.removeChild;
+            Node.prototype.removeChild = function(hijo) {
+              if (hijo && hijo.parentNode !== this) {
+                if (hijo.parentNode) {
+                  return hijo.parentNode.removeChild(hijo);
+                }
+                return hijo;
+              }
+              return origRemoveChild.apply(this, arguments);
+            };
+          }
+        } catch (e) {}
+
+        try {
+          var temaGuardado = localStorage.getItem('@geoventas_tema_seleccionado') || localStorage.getItem('geoventas_active_theme') || 'ecologico';
+          var fondos = {
+            ecologico: '#EEF6F0',
+            azul: '#F1F5FB',
+            reposteria: '#FBF6F3',
+            tienda_online: '#F5F6FF',
+            oscuro: '#0F1115'
+          };
+          var fondo = fondos[temaGuardado] || fondos.ecologico;
+          var docEl = document.documentElement;
+          docEl.setAttribute('data-theme', temaGuardado);
+          docEl.style.backgroundColor = fondo;
+          docEl.style.colorScheme = temaGuardado === 'oscuro' ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Estilos base, reseteo y variables estructurales de GeoVentas -->
+    <style id="geoventas-base-reset">
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+        background-color: inherit;
+      }
+
+      /* Fondos síncronos iniciales por tema */
+      html[data-theme="ecologico"], body[data-theme="ecologico"], [data-theme="ecologico"] #root {
+        background-color: #EEF6F0 !important;
+        color: #12261C;
+        color-scheme: light;
+      }
+      html[data-theme="azul"], body[data-theme="azul"], [data-theme="azul"] #root {
+        background-color: #F1F5FB !important;
+        color: #0F1B2D;
+        color-scheme: light;
+      }
+      html[data-theme="reposteria"], body[data-theme="reposteria"], [data-theme="reposteria"] #root {
+        background-color: #FBF6F3 !important;
+        color: #2B1810;
+        color-scheme: light;
+      }
+      html[data-theme="tienda_online"], body[data-theme="tienda_online"], [data-theme="tienda_online"] #root {
+        background-color: #F5F6FF !important;
+        color: #14163A;
+        color-scheme: light;
+      }
+      html[data-theme="oscuro"], body[data-theme="oscuro"], [data-theme="oscuro"] #root {
+        background-color: #0F1115 !important;
+        color: #F3F4F6;
+        color-scheme: dark;
+      }
+
+      /* Barras de desplazamiento universales finas y sutiles */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.4);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.7);
+      }
+
+      /* Transición suave al alternar de tema respetando accesibilidad */
+      @media (prefers-reduced-motion: no-preference) {
+        body, #root, [data-theme-area] {
+          transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+        }
+      }
+    </style>
+  </head>
+  <body class="notranslate" translate="no">
+    <noscript>
+      Debes habilitar JavaScript para ejecutar la plataforma GeoVentas.
+    </noscript>
+    <div id="root" class="notranslate" translate="no"></div>
+  </body>
+</html>

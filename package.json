@@ -1,0 +1,38 @@
+{
+  "name": "appterrenos",
+  "license": "0BSD",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "expo": "~58.0.23",
+    "expo-document-picker": "~58.0.4",
+    "expo-font": "~58.0.11",
+    "expo-linear-gradient": "~58.0.3",
+    "expo-status-bar": "~58.0.4",
+    "i18next": "^26.4.0",
+    "lucide-react-native": "^1.33.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-i18next": "^17.0.12",
+    "react-native": "0.88.1",
+    "react-native-qrcode-svg": "^6.3.15",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.4"
+  },
+  "homepage": " url de la paginaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "scripts": {
+    "start": "node -r ./node_polyfill.js ./node_modules/expo/bin/cli start",
+    "android": "node -r ./node_polyfill.js ./node_modules/expo/bin/cli start --android",
+    "ios": "node -r ./node_polyfill.js ./node_modules/expo/bin/cli start --ios",
+    "web": "node -r ./node_polyfill.js ./node_modules/expo/bin/cli start --web",
+    "build:web": "node -r ./node_polyfill.js ./node_modules/expo/bin/cli export --platform web",
+    "api": "dotnet run --project backend/AppTerrenos.API --urls \"http://0.0.0.0:5293\"",
+    "test": "node --experimental-strip-types --test tests/ajustePlano.test.ts tests/simuladorCredito.test.ts"
+  },
+  "private": true,
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

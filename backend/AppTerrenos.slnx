@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AppTerrenos.API/AppTerrenos.API.csproj" />
+  <Project Path="AppTerrenos.BLL/AppTerrenos.BLL.csproj" />
+  <Project Path="AppTerrenos.DAL/AppTerrenos.DAL.csproj" />
+  <Project Path="AppTerrenos.Entities/AppTerrenos.Entities.csproj" />
+</Solution>
