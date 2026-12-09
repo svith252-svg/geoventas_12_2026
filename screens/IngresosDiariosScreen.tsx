@@ -9,9 +9,9 @@ import {
   ScrollView,
   Platform,
   Alert,
-  useWindowDimensions,
   Modal as RNModal,
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   Download,
   Printer,
@@ -145,7 +145,7 @@ export const IngresosDiariosScreen: React.FC<{
   onNavigate?: (screenName: string, params?: any) => void;
 }> = ({ onBack, onNavigate }) => {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { width, isMobile, isTablet } = useResponsive();
 
   // Integracion de tema activo y tokens semanticos
   const tema = useTheme();
@@ -161,8 +161,7 @@ export const IngresosDiariosScreen: React.FC<{
   const colorError = tokensTema?.error || Colors.danger;
 
   // Puntos de quiebre responsive
-  const isMobile = width < 640;
-  const isCompact = width < 900;
+  const isCompact = isMobile || isTablet;
   const anchoKpiCompacto = Math.min(280, width * 0.82);
 
   // Estado del modal de nuevo ingreso

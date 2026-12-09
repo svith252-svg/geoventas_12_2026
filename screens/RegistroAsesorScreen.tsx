@@ -10,8 +10,8 @@ import {
   Modal,
   Platform,
   Switch,
-  useWindowDimensions,
 } from 'react-native';
+import { Layout, useResponsive } from '../constants/Layout';
 import { Colors } from '../constants/Colors';
 import {
   UserPlus,
@@ -81,10 +81,10 @@ export default function RegistroAsesorScreen({ onBack, onNavigate }: RegistroAse
   };
 
   // El ancho se mide dentro del módulo y respeta la barra lateral del sistema.
-  const { width: initialWidth } = useWindowDimensions();
+  const { width: initialWidth } = useResponsive();
   const [layout, setLayout] = useState({ width: initialWidth, height: 720 });
   const [listHeight, setListHeight] = useState(320);
-  const isMobile = layout.width < 720;
+  const isMobile = layout.width < Layout.breakpoints.tabletMin;
   const isShort = layout.height < 590;
 
   // =========================================================================
@@ -810,7 +810,13 @@ export default function RegistroAsesorScreen({ onBack, onNavigate }: RegistroAse
               })}
             </ScrollView>
           ) : (
-            <ScrollView horizontal style={styles.cTableOuter} nestedScrollEnabled showsHorizontalScrollIndicator>
+            <ScrollView
+              horizontal
+              style={styles.cTableOuter}
+              contentContainerStyle={{ flexGrow: 1, minWidth: '100%' }}
+              nestedScrollEnabled
+              showsHorizontalScrollIndicator
+            >
               <View style={styles.cTableWidth}>
                 <View style={[styles.cTableHeader, { backgroundColor: ui.tablaCabeceraFondo, borderBottomColor: ui.borde }]}>
                   <Text style={[styles.cColumnHead, { width: 56, color: ui.tablaCabeceraTexto }]}>ID</Text>
@@ -2022,7 +2028,7 @@ const styles = StyleSheet.create({
   cEmptyAction: { backgroundColor: '#244D75', borderRadius: 6, paddingVertical: 8, paddingHorizontal: 12 },
   cEmptyActionText: { fontWeight: '600', color: '#FFFFFF', fontSize: 12 },
   cScrollMobile: { flex: 1, minHeight: 0, maxHeight: 4 * 98 },
-  cMobileRow: { height: 98, paddingHorizontal: 9, paddingVertical: 7, borderBottomColor: '#E8EDF2', borderBottomWidth: 1, backgroundColor: '#FFFFFF', gap: 8 },
+  cMobileRow: { minHeight: 98, paddingHorizontal: 9, paddingVertical: 8, borderBottomColor: '#E8EDF2', borderBottomWidth: 1, backgroundColor: '#FFFFFF', gap: 8 },
   cSelectedRow: { backgroundColor: '#EEF4FA', borderLeftWidth: 3, borderLeftColor: '#244D75' },
   cMobileTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cAvatar: { width: 32, height: 32, borderRadius: 7, backgroundColor: '#EAF0F7', alignItems: 'center', justifyContent: 'center' },
@@ -2039,9 +2045,9 @@ const styles = StyleSheet.create({
   cMobileBottom: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingLeft: 40 },
   cMobileSmall: { flexShrink: 1, color: '#637589', fontSize: 10 },
   cMobileRowActions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 },
-  cTinyButton: { minWidth: 28, minHeight: 29, alignItems: 'center', justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: '#E1E7EE', backgroundColor: '#FFFFFF' },
+  cTinyButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: '#E1E7EE', backgroundColor: '#FFFFFF' },
   cTableOuter: { flex: 1, minHeight: 0 },
-  cTableWidth: { width: 1090, minHeight: 0 },
+  cTableWidth: { minWidth: 1090, width: '100%', minHeight: 0 },
   cTableHeader: { height: 37, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, backgroundColor: '#F2F5F9', borderBottomWidth: 1, borderBottomColor: '#E1E7EE' },
   cColumnHead: { fontSize: 10.5, fontWeight: '700', color: '#697B90', paddingHorizontal: 4 },
   cTableScroll: { flex: 1, minHeight: 0, maxHeight: 4 * 55 },
@@ -2057,6 +2063,6 @@ const styles = StyleSheet.create({
   cStatsShort: { flexWrap: 'nowrap', gap: 5 },
   cStatCardShort: { flex: 1, flexGrow: 1, flexBasis: 0, paddingHorizontal: 6, paddingVertical: 4, minWidth: 0, minHeight: 42 },
   cMobileRight: { alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, paddingVertical: 2 },
-  cMobileRightButtons: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  cMobileRightButtons: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   modalCardMobile: { maxWidth: '100%', maxHeight: '92%', borderRadius: 9 },
 });

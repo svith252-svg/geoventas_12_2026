@@ -12,7 +12,6 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
-  useWindowDimensions,
 } from 'react-native';
 import {
   Coins,
@@ -38,6 +37,7 @@ import { useTheme } from '../services/themeService';
 import { Caja, AperturaCajaDto, CierreCajaDto } from '../types';
 import { useTranslation } from 'react-i18next';
 import { printElementById } from '../utils/print';
+import { useResponsive } from '../constants/Layout';
 
 /**
  * Genera iniciales profesionales para el avatar a partir del nombre completo.
@@ -116,11 +116,11 @@ interface BilleteMoneda {
 export const CajaScreen: React.FC = () => {
   const { t } = useTranslation();
 
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight, isMobile } = useResponsive();
   const [panelWidth, setPanelWidth] = useState(0);
-  const compact = (panelWidth || windowWidth) < 640;
-  const compactModal = windowWidth < 540;
-  const compactModalApertura = windowWidth < 640;
+  const compact = isMobile;
+  const compactModal = isMobile;
+  const compactModalApertura = isMobile;
   const tableWidth = Math.max(1040, Math.min(panelWidth || windowWidth, 1240) - (compact ? 24 : 48));
   const [cajaActiva, setCajaActiva] = useState<Caja | null>(null);
   const [historialCajas, setHistorialCajas] = useState<Caja[]>([]);
@@ -1786,7 +1786,7 @@ export const CajaScreen: React.FC = () => {
               <View
                 style={[
                   styles.desgloseTablasWrapper,
-                  windowWidth >= 700 ? styles.desgloseTablasFila : styles.desgloseTablasColumna,
+                  !isMobile ? styles.desgloseTablasFila : styles.desgloseTablasColumna,
                 ]}
               >
                 {/* TABLA 1: TOTAL MONEDAS */}
@@ -2216,7 +2216,7 @@ export const CajaScreen: React.FC = () => {
               <View
                 style={[
                   styles.desgloseTablasWrapper,
-                  windowWidth >= 700 ? styles.desgloseTablasFila : styles.desgloseTablasColumna,
+                  !isMobile ? styles.desgloseTablasFila : styles.desgloseTablasColumna,
                 ]}
               >
                 {/* TABLA 1: TOTAL MONEDAS */}

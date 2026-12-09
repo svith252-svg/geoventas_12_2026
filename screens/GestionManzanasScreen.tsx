@@ -15,7 +15,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import {
@@ -40,6 +39,7 @@ import type { TokensTema } from '../constants/Colors';
 import { SCREENS } from '../constants/Screens';
 import { api } from '../services/api';
 import { useTheme } from '../services/themeService';
+import { Layout, useResponsive } from '../constants/Layout';
 import { Manzana, Proyecto } from '../types';
 
 export interface GestionManzanasScreenProps {
@@ -135,7 +135,7 @@ export default function GestionManzanasScreen({
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const styles = useMemo(() => crearEstilosGestionManzanas(tokens), [tokens]);
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight, isMobile } = useResponsive();
 
   const [projects, setProjects] = useState<Proyecto[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
@@ -175,8 +175,8 @@ export default function GestionManzanasScreen({
   incomingProjectRef.current = requestedProjectId;
 
   const availableWidth = contentWidth || Math.min(windowWidth, 1440);
-  const compact = availableWidth < 640;
-  const modalAsSheet = windowWidth < 600;
+  const compact = isMobile || availableWidth < Layout.breakpoints.tabletMin;
+  const modalAsSheet = isMobile;
 
   const columns =
     gridWidth >= 1160
@@ -590,7 +590,7 @@ export default function GestionManzanasScreen({
       <View
         style={[
           styles.content,
-          { paddingHorizontal: windowWidth < 600 ? 12 : 20 },
+          { paddingHorizontal: isMobile ? 12 : 20 },
         ]}
         onLayout={({ nativeEvent }) => {
           const width = nativeEvent.layout.width;

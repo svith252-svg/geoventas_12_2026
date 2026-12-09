@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Colors } from '../constants/Colors';
 import { useTheme } from '../services/themeService';
+import { useResponsive } from '../hooks/useResponsive';
 import { Compass, Building2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
@@ -16,6 +17,7 @@ export default function ReporteProyectosScreen({ onBack, onNavigate }: ReportePr
   const theme = useTheme();
   const tokens = theme.tokens;
   const { t } = useTranslation();
+  const { isMobile } = useResponsive();
   const [projects, setProjects] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -61,9 +63,14 @@ export default function ReporteProyectosScreen({ onBack, onNavigate }: ReportePr
         <Text style={[styles.headerTitle, { color: tokens.texto }]} numberOfLines={1}>{t('reporteProyectos.title', 'Reporte de Proyectos')}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          !isMobile && projects.length > 0 && styles.scrollContentGrid,
+        ]}
+      >
         {isLoading ? (
-          <View style={{ padding: 48, alignItems: 'center' }}>
+          <View style={{ padding: 48, alignItems: 'center', width: '100%' }}>
             <ActivityIndicator size="large" color={Colors.primary} />
             <Text style={{ marginTop: 12, color: Colors.textSecondary, fontSize: 14 }}>Cargando reporte de proyectos...</Text>
           </View>
@@ -88,9 +95,15 @@ export default function ReporteProyectosScreen({ onBack, onNavigate }: ReportePr
             const total = p.totalLots || 1;
             const pct = Math.round((p.soldLots / total) * 100);
             return (
-              <View key={p.id} style={styles.card}>
+              <View
+                key={p.id}
+                style={[
+                  styles.card,
+                  !isMobile && styles.cardGrid,
+                ]}
+              >
                 <View style={styles.cardHeader}>
-                  <View>
+                  <View style={styles.cardHeaderInfo}>
                     <Text style={styles.cardTitle}>{p.title}</Text>
                     <Text style={styles.cardLocation}>{p.location}</Text>
                   </View>
@@ -163,6 +176,11 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 32,
   },
+  scrollContentGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
   emptyContainer: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -171,6 +189,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    width: '100%',
   },
   emptyTitle: {
     fontSize: 18,
@@ -191,6 +210,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 12,
+    minHeight: 44,
+    justifyContent: 'center',
     borderRadius: 10,
   },
   btnCrearText: {
@@ -206,11 +227,22 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
+  cardGrid: {
+    flexBasis: '48.5%',
+    flexGrow: 1,
+    marginBottom: 0,
+    minWidth: 300,
+  },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 10,
     marginBottom: 14,
+  },
+  cardHeaderInfo: {
+    flex: 1,
+    minWidth: 0,
   },
   cardTitle: {
     fontSize: 16,
@@ -224,9 +256,12 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   col: {
     flex: 1,
+    minWidth: 80,
   },
   labelSmall: {
     fontSize: 10,
@@ -253,6 +288,8 @@ const styles = StyleSheet.create({
   progressLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
     marginTop: 6,
   },
   progressText: {

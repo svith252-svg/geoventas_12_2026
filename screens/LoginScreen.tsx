@@ -10,7 +10,6 @@ import {
   ScrollView,
   ActivityIndicator,
   ImageBackground,
-  useWindowDimensions,
   Modal,
   Image,
 } from 'react-native';
@@ -36,6 +35,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { useResponsive } from '../constants/Layout';
 import { api } from '../services/api';
 import RecuperarClave from './RecuperarClave';
 import FlagIcon from '../components/FlagIcon';
@@ -58,7 +58,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
   const { t, i18n } = useTranslation();
   const { tokens } = useTheme();
   const styles = useMemo(() => crearEstilosLogin(tokens), [tokens]);
-  const { width, height } = useWindowDimensions();
+  const { width, height, isSmallMobile, isMobile } = useResponsive();
   const heroOverlayColor = colorConOpacidad(tokens.barraFondo, 0.82);
 
   // Puntos de quiebre responsivos calibrados
@@ -585,9 +585,9 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
                 <View
                   style={[
                     styles.heroContent,
-                    width < 480
+                    isSmallMobile
                       ? { paddingHorizontal: 16 }
-                      : width < 720
+                      : isMobile
                         ? { paddingHorizontal: 24 }
                         : undefined,
                   ]}
@@ -725,9 +725,9 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
               styles.formColumn,
               isTabletOrMobile && styles.formColumnSingle,
               isCompactWidth && styles.formColumnCompact,
-              width < 480
+              isSmallMobile
                 ? { paddingHorizontal: 16 }
-                : width < 720
+                : isMobile
                   ? { paddingHorizontal: 24 }
                   : undefined,
               { backgroundColor: tokens.superficie },

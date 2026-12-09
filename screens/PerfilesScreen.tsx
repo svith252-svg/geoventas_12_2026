@@ -12,8 +12,8 @@ import {
   Platform,
   Modal,
   Pressable,
-  useWindowDimensions,
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   ShieldCheck,
   Search,
@@ -271,8 +271,8 @@ const OFF = '#64748B';
 export const PerfilesScreen: React.FC = () => {
   const tema = useTheme();
   const tokens = tema.tokens;
-  const { width } = useWindowDimensions();
-  const esMovil = width < 768;
+  const { isMobile } = useResponsive();
+  const esMovil = isMobile;
 
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);

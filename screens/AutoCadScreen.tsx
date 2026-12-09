@@ -16,7 +16,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import {
@@ -43,7 +42,7 @@ import {
 import QRCode from 'react-native-qrcode-svg';
 
 import { Colors } from '../constants/Colors';
-import { Layout } from '../constants/Layout';
+import { Layout, useResponsive } from '../constants/Layout';
 import { Fonts } from '../constants/Typography';
 import { api } from '../services/api';
 import { planosService } from '../services/planosService';
@@ -604,7 +603,7 @@ export default function AutoCadScreen({
   onNavigate,
   routeParams,
 }: AutoCadScreenProps) {
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight, isMobile } = useResponsive();
   const { tokens } = useTheme();
 
   const cadLayoutRef = useRef<any>(null);
@@ -661,11 +660,10 @@ export default function AutoCadScreen({
    * No se agranda la tarjeta proporcionalmente a una TV o monitor gigante.
    * En orientación horizontal y con poca altura se usa también el lateral.
    */
-  const usarLateral =
-    anchoLayout >= 1000 || (anchoLayout >= 700 && altoLayout < 500);
+  const usarLateral = !isMobile;
 
   const anchoCanvas = canvasSize.width || anchoLayout;
-  const compacto = anchoCanvas < 720;
+  const compacto = isMobile;
   const inset = anchoCanvas < 400 ? 8 : 10;
   const circleSize = 38;
   const pillsTop = compacto ? inset + circleSize + 6 : inset;
@@ -1951,7 +1949,7 @@ export default function AutoCadScreen({
         visible={modal === 'filtros'}
         title="Filtros"
         subtitle={`${lotesFiltrados.length} de ${lotes.length} lotes registrados`}
-        compact={windowWidth < 600}
+        compact={isMobile}
         onClose={() => setModal(null)}
         footer={
           <>
@@ -2019,7 +2017,7 @@ export default function AutoCadScreen({
         visible={modal === 'etapa'}
         title="Etapa"
         subtitle="Filtrar por manzana"
-        compact={windowWidth < 600}
+        compact={isMobile}
         onClose={() => setModal(null)}
         footer={
           <>
@@ -2064,7 +2062,7 @@ export default function AutoCadScreen({
         visible={modal === 'qr'}
         title="Consultar desde el celular"
         subtitle="Escanea el código para abrir el proyecto."
-        compact={windowWidth < 600}
+        compact={isMobile}
         onClose={() => setModal(null)}
       >
         <View style={styles.qrWrap}>

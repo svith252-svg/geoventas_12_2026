@@ -9,8 +9,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Platform,
-  useWindowDimensions,
   } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   Database,
   ShieldCheck,
@@ -86,9 +86,9 @@ export default function DatosPruebaScreen({
   onBack,
   onNavigate,
 }: DatosPruebaScreenProps) {
-  const { width } = useWindowDimensions();
-  const esMovil = width < 640;
-  const esTablet = width >= 640 && width < 980;
+  const { isMobile, isTablet } = useResponsive();
+  const esMovil = isMobile;
+  const esTablet = isTablet;
 
   // Tema activo de la plataforma
   const tema = useTheme();

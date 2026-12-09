@@ -11,9 +11,9 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  useWindowDimensions,
   Pressable,
 } from 'react-native';
+import { Layout, useResponsive } from '../constants/Layout';
 import {
   DollarSign,
   CreditCard,
@@ -44,6 +44,7 @@ import { DateInput } from '../components/ui/DateInput';
 import { useTheme } from '../services/themeService';
 import { Colors } from '../constants/Colors';
 import { printElementById } from '../utils/print';
+import { useMarcoPaginaContext } from '../components/ui/MarcoPagina';
 
 // Paleta corporativa adaptada dinámicamente al tema activo (sin cambios)
 const COLORES = {
@@ -214,15 +215,15 @@ function fechaEgresoIso(fechaTexto: string): string {
 // (12px en móvil/tablet, 11px en escritorio) y crece levemente en pantallas muy anchas.
 const crearFuente = (ancho: number) => {
   const factor = ancho < 360 ? 0.94 : ancho >= 1440 ? 1.08 : 1;
-  const minimo = ancho < 768 ? 12 : 11;
+  const minimo = ancho < Layout.breakpoints.tabletMin ? 12 : 11;
   return (base: number): number => Math.round(Math.max(base * factor, minimo) * 10) / 10;
 };
 
 const crearEstilos = (ancho: number, alto: number) => {
   const f = crearFuente(ancho);
-  const esMovil = ancho < 768;
-  const esCompacto = ancho < 560;
-  const esEscritorio = ancho >= 1024;
+  const esMovil = ancho < Layout.breakpoints.tabletMin;
+  const esCompacto = ancho < Layout.breakpointCompact;
+  const esEscritorio = ancho > Layout.breakpoints.tabletMax;
   const alturaCampo = esMovil ? 44 : 40;
   const tamanoInput = esMovil ? 16 : f(13); // 16px evita el zoom automático en iOS/Safari
   const alturaMaxModal = alto * 0.92;
@@ -559,8 +560,8 @@ const crearEstilos = (ancho: number, alto: number) => {
       gap: 6,
     },
     botonIconoAccion: {
-      width: esMovil ? 40 : 30,
-      height: esMovil ? 40 : 30,
+      width: esMovil ? 44 : 30,
+      height: esMovil ? 44 : 30,
       borderRadius: 6,
       backgroundColor: COLORES.superficie,
       borderWidth: 1,
@@ -1311,13 +1312,14 @@ const crearEstilos = (ancho: number, alto: number) => {
 };
 
 export default function PagosScreen({ onNavigate: _onNavigate, onBack: _onBack }: PagosScreenProps) {
+  const { estiloScrollContenido } = useMarcoPaginaContext();
   const { theme } = useTheme();
   const tokens = theme.tokens;
-  const { width, height } = useWindowDimensions();
+  const { width, height, isMobile, isTablet, isDesktop } = useResponsive();
 
   // Puntos de quiebre
-  const esMovil = width < 768; // tabla -> tarjetas
-  const modoKpi: 'fila' | 'grilla' | 'lista' = width >= 1024 ? 'fila' : width >= 560 ? 'grilla' : 'lista';
+  const esMovil = isMobile; // tabla -> tarjetas
+  const modoKpi: 'fila' | 'grilla' | 'lista' = isDesktop ? 'fila' : isTablet ? 'grilla' : 'lista';
   const columnasKpi = modoKpi === 'fila' ? 4 : modoKpi === 'grilla' ? 2 : 1;
   const anchoKpi = `${100 / columnasKpi}%` as `${number}%`;
 
@@ -1892,7 +1894,7 @@ export default function PagosScreen({ onNavigate: _onNavigate, onBack: _onBack }
   return (
     <View style={[styles.contenedorPrincipal, { backgroundColor: tokens.fondo }]}>
       <ScrollView
-        contentContainerStyle={styles.scrollPrincipal}
+        contentContainerStyle={[styles.scrollPrincipal, estiloScrollContenido]}
         showsVerticalScrollIndicator={true}
         keyboardShouldPersistTaps="handled"
       >

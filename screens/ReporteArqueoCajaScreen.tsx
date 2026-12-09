@@ -10,8 +10,8 @@ import {
   ActivityIndicator,
   Platform,
   Alert,
-  useWindowDimensions,
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   Printer,
   FileSpreadsheet,
@@ -133,8 +133,7 @@ function getPresetRange(preset: 'hoy' | 'ayer' | 'semana' | 'mes' | 'todo') {
 export default function ReporteArqueoCajaScreen({ onBack }: ReporteArqueoCajaScreenProps) {
   const theme = useTheme();
   const tokens = theme.tokens;
-  const { width } = useWindowDimensions();
-  const isMobile = width < 768;
+  const { isMobile } = useResponsive();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [empresa, setEmpresa] = useState<Empresa | null>(null);

@@ -8,10 +8,10 @@ import {
   Pressable,
   TextInput,
   ActivityIndicator,
-  useWindowDimensions,
   Platform,
   DimensionValue,
 } from 'react-native';
+import { Layout, useResponsive } from '../constants/Layout';
 import {
   Search,
   UserPlus,
@@ -170,10 +170,10 @@ function obtenerDatosDispositivo(ancho: number, sessionUser: any) {
   let tipoDispositivo = 'Computadora';
   let IconoDispositivo = Monitor;
 
-  if (ancho < 640) {
+  if (ancho < Layout.breakpoints.tabletMin) {
     tipoDispositivo = 'Teléfono móvil';
     IconoDispositivo = Smartphone;
-  } else if (ancho < 1024) {
+  } else if (ancho <= Layout.breakpoints.tabletMax) {
     tipoDispositivo = 'Tablet';
     IconoDispositivo = Tablet;
   } else {
@@ -408,12 +408,14 @@ function SelectorFiltro({
 
 export default function GestionUsuariosScreen({ onBack, onCerrarSesion }: GestionUsuariosScreenProps) {
   const { t, i18n } = useTranslation();
-  const { width: anchoVentana, height: altoVentana } = useWindowDimensions();
+  const { width: anchoVentana, height: altoVentana } = useResponsive();
   const [anchoContenedor, setAnchoContenedor] = useState<number>(0);
   const anchoEfectivo = anchoContenedor || anchoVentana;
 
-  const esMovil = anchoEfectivo < 768;
-  const esTablet = anchoEfectivo >= 768 && anchoEfectivo < 1024;
+  const esMovil = anchoEfectivo < Layout.breakpoints.tabletMin;
+  const esTablet =
+    anchoEfectivo >= Layout.breakpoints.tabletMin &&
+    anchoEfectivo <= Layout.breakpoints.tabletMax;
 
   const sessionUser = getUserSession() || {};
   const { theme } = useTheme();
@@ -1490,6 +1492,25 @@ export default function GestionUsuariosScreen({ onBack, onCerrarSesion }: Gestio
                       </View>
                     </View>
 
+                    <View style={estilosBase.detallesTarjetaMovil}>
+                      <View style={estilosBase.detalleItemTarjetaMovil}>
+                        <Text style={[estilosBase.detalleEtiquetaMovil, { color: paleta.textoSuave }]}>
+                          Teléfono
+                        </Text>
+                        <Text style={[estilosBase.detalleValorMovil, { color: paleta.texto }]} numberOfLines={1}>
+                          {u.celular || 'Sin teléfono'}
+                        </Text>
+                      </View>
+                      <View style={estilosBase.detalleItemTarjetaMovil}>
+                        <Text style={[estilosBase.detalleEtiquetaMovil, { color: paleta.textoSuave }]}>
+                          Empresa
+                        </Text>
+                        <Text style={[estilosBase.detalleValorMovil, { color: paleta.texto }]} numberOfLines={1}>
+                          {u.empresaNombre || 'Sin empresa'}
+                        </Text>
+                      </View>
+                    </View>
+
                     <View style={[estilosBase.pieTarjetaMovil, { borderTopColor: paleta.borde }]}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <View style={[estilosBase.badgeId, { backgroundColor: paleta.superficieSuave, borderColor: paleta.borde }]}>
@@ -1525,7 +1546,7 @@ export default function GestionUsuariosScreen({ onBack, onCerrarSesion }: Gestio
             /* Vista Escritorio / Tablet: Tabla con encabezado fijo y scroll interno */
             <ScrollView
               horizontal={true}
-              showsHorizontalScrollIndicator={false}
+              showsHorizontalScrollIndicator={true}
               contentContainerStyle={{ minWidth: '100%' }}
             >
               <View style={{ flex: 1, minWidth: 880, display: 'flex', flexDirection: 'column' }}>
@@ -2371,7 +2392,7 @@ const estilosBase = StyleSheet.create({
           left: 0,
           right: 0,
           bottom: 0,
-          width: '100vw',
+          width: '100%',
           height: '100%',
           zIndex: 150,
           backgroundColor: 'transparent',
@@ -2809,14 +2830,34 @@ const estilosBase = StyleSheet.create({
     gap: 10,
   },
   botonAccionMovil: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  detallesTarjetaMovil: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  detalleItemTarjetaMovil: {
+    flex: 1,
+    minWidth: '45%',
+  },
+  detalleEtiquetaMovil: {
+    fontSize: 10.5,
+    fontWeight: '600',
+  },
+  detalleValorMovil: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    marginTop: 2,
+  },
   pieTarjetaMovil: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
     borderTopWidth: 1,

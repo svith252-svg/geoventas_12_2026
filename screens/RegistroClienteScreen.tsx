@@ -41,6 +41,7 @@ import { api } from '../services/api';
 import { Cliente } from '../types';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../services/themeService';
+import { Layout, useResponsive } from '../constants/Layout';
 
 export interface RegistroClienteScreenProps {
   routeParams?: any;
@@ -86,11 +87,17 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
     };
   }, [theme]);
 
-  // Medidas del espacio real del módulo (no del viewport del navegador).
-  const [areaWidth, setAreaWidth] = useState(1100);
-  const [areaHeight, setAreaHeight] = useState(740);
-  const isPhone = areaWidth < 720;
-  const isShort = areaHeight < 630;
+  // Medidas del espacio real del módulo (inicializadas con useResponsive para evitar parpadeo en móvil).
+  const { width: winWidth, height: winHeight } = useResponsive();
+  const [areaWidth, setAreaWidth] = useState(0);
+  const [areaHeight, setAreaHeight] = useState(0);
+  const anchoEfectivo = areaWidth > 0 ? areaWidth : winWidth;
+  const altoEfectivo = areaHeight > 0 ? areaHeight : winHeight;
+  const isPhone = anchoEfectivo < Layout.breakpoints.tabletMin;
+  const isTabletView =
+    anchoEfectivo >= Layout.breakpoints.tabletMin &&
+    anchoEfectivo <= Layout.breakpoints.tabletMax;
+  const isShort = altoEfectivo < 630;
   const [clienteOpciones, setClienteOpciones] = useState<Cliente | null>(null);
 
   // Lista y Estado de Datos
@@ -658,7 +665,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
         </View>
         <View style={[corp.actions, isPhone && corp.actionsPhone]}>
           <TouchableOpacity
-            style={[corp.smallButton, isPhone && corp.iconOnly, { backgroundColor: ui.superficie, borderColor: ui.borde }]}
+            style={[corp.smallButton, isPhone && corp.smallButtonPhone, isPhone && corp.iconOnly, { backgroundColor: ui.superficie, borderColor: ui.borde }]}
             onPress={() => cargarClientes()}
             disabled={isLoading}
             accessibilityRole="button"
@@ -668,7 +675,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
             {!isPhone && <Text style={[corp.smallButtonText, { color: ui.primario }]}>{t('common.refresh', 'Refrescar')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity
-            style={[corp.smallButton, isPhone && corp.iconOnly, !selectedCliente && corp.disabledButton, { backgroundColor: ui.superficie, borderColor: ui.borde }]}
+            style={[corp.smallButton, isPhone && corp.smallButtonPhone, isPhone && corp.iconOnly, !selectedCliente && corp.disabledButton, { backgroundColor: ui.superficie, borderColor: ui.borde }]}
             onPress={() => handleOpenEditModal()}
             disabled={!selectedCliente}
             accessibilityRole="button"
@@ -692,14 +699,14 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
 
       <View style={[corp.body, isPhone && corp.bodyPhone, isShort && corp.bodyShort, { backgroundColor: ui.fondo }]}>
         {/* Métricas con colores de fondo y bordes semánticos. */}
-        <View style={[corp.metrics, isPhone && corp.metricsPhone]}>
+        <View style={[corp.metrics, (isPhone || isTabletView) && corp.metricsPhone]}>
           {[
             { label: isPhone ? 'Total' : t('registroCliente.totalClients', 'Total clientes'), val: totalCount },
             { label: isPhone ? 'Nuevos' : t('registroCliente.newProspects', 'Nuevos leads'), val: nuevosCount },
             { label: isPhone ? 'Activos' : t('registroCliente.activeClients', 'Activos'), val: activosCount },
             { label: isPhone ? 'Con lote' : t('registroCliente.withLot', 'Con lote asignado'), val: conLoteCount },
           ].map((m) => (
-            <View style={[corp.metric, isPhone && corp.metricPhone, isShort && corp.metricShort, { backgroundColor: ui.superficie, borderColor: ui.borde }]} key={m.label}>
+            <View style={[corp.metric, (isPhone || isTabletView) && corp.metricPhone, isShort && corp.metricShort, { backgroundColor: ui.superficie, borderColor: ui.borde }]} key={m.label}>
               <Text style={[corp.metricLabel, { color: ui.textoSuave }]} numberOfLines={1}>{m.label}</Text>
               <Text style={[corp.metricValue, isPhone && corp.metricValuePhone, { color: ui.texto }]} numberOfLines={1}>{m.val}</Text>
             </View>
@@ -708,7 +715,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
 
         {/* Búsqueda y estados originales con soporte temático completo. */}
         <View style={[corp.filters, isPhone && corp.filtersPhone, { backgroundColor: ui.superficie, borderColor: ui.borde }]}>
-          <View style={[corp.searchBox, { backgroundColor: ui.campoFondo, borderColor: ui.campoBorde }]}>
+          <View style={[corp.searchBox, isPhone && corp.searchBoxPhone, { backgroundColor: ui.campoFondo, borderColor: ui.campoBorde }]}>
             <Search size={16} color={ui.textoSuave} />
             <TextInput
               style={[corp.searchInput, { color: ui.texto }]}
@@ -719,7 +726,11 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
               autoCapitalize="none"
             />
             {!!filtroTexto && (
-              <TouchableOpacity onPress={() => setFiltroTexto('')} accessibilityLabel="Limpiar búsqueda">
+              <TouchableOpacity
+                onPress={() => setFiltroTexto('')}
+                accessibilityLabel="Limpiar búsqueda"
+                style={isPhone ? { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' } : undefined}
+              >
                 <X size={16} color={ui.textoSuave} />
               </TouchableOpacity>
             )}
@@ -738,6 +749,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
                   key={estado}
                   style={[
                     corp.filterChip,
+                    isPhone && corp.filterChipPhone,
                     marcado
                       ? { backgroundColor: ui.primarioSuave, borderColor: ui.primario }
                       : { backgroundColor: ui.fondo, borderColor: ui.borde }
@@ -784,7 +796,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
             </View>
           ) : isPhone ? (
             <ScrollView
-              style={[corp.rowsScroll, { maxHeight: 68 * 4 }]}
+              style={corp.rowsScroll}
               nestedScrollEnabled
               showsVerticalScrollIndicator={clientesFiltrados.length > 4}
               keyboardShouldPersistTaps="handled"
@@ -792,6 +804,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
               {clientesFiltrados.map((cliente, idx) => {
                 const nombre = cliente.nombre || cliente.name || 'Sin nombre';
                 const selected = selectedCliente?.id === cliente.id;
+                const esInteresado = (cliente.estado || '').trim().toLowerCase() === 'interesado';
                 const estado = getStatusColor(cliente.estado);
                 return (
                   <TouchableOpacity
@@ -799,6 +812,11 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
                     style={[
                       corp.clientMobile,
                       { borderBottomColor: ui.borde },
+                      esInteresado && !selected && {
+                        backgroundColor: ui.isDark ? 'rgba(250, 204, 21, 0.16)' : '#FEF9C3',
+                        borderLeftColor: '#EAB308',
+                        borderLeftWidth: 3,
+                      },
                       selected && { backgroundColor: ui.primarioSuave, borderLeftColor: ui.primario, borderLeftWidth: 3 }
                     ]}
                     onPress={() => setSelectedCliente(cliente)}
@@ -812,8 +830,15 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
                       <Text style={[corp.clientMeta, { color: ui.textoSuave }]} numberOfLines={1}>
                         {cliente.dni || 'Sin DNI'} · {cliente.telefono || cliente.phone || 'Sin teléfono'}
                       </Text>
+                      {!!(cliente.correo || cliente.email) && (
+                        <Text style={[corp.clientMeta, { color: ui.textoSuave }]} numberOfLines={1}>
+                          {cliente.correo || cliente.email}
+                        </Text>
+                      )}
                       <Text style={[corp.clientMeta, { color: estado.text }]} numberOfLines={1}>
-                        {cliente.estado || 'Sin estado'}{cliente.loteInteresado ? ` · Lote ${cliente.loteInteresado}` : ''}
+                        {cliente.estado || 'Sin estado'}
+                        {cliente.loteInteresado ? ` · Lote ${cliente.loteInteresado}` : ''}
+                        {cliente.proyectoInteresadoTitulo ? ` (${cliente.proyectoInteresadoTitulo})` : ''}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -1026,7 +1051,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
                 <View style={[styles.modalHeaderIcon, { backgroundColor: ui.primarioSuave }]}>
                   <UserPlus size={22} color={ui.primario} />
                 </View>
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.modalTitle, isPhone && corp.modalTitlePhone, { color: ui.texto }]} numberOfLines={2}>
                     {t('registroCliente.modalNewTitle', 'Registro de Nuevo Cliente')}
                   </Text>
@@ -1302,7 +1327,7 @@ export default function RegistroClienteScreen({ routeParams, onBack }: RegistroC
                 <View style={[styles.modalHeaderIcon, { backgroundColor: ui.primarioSuave }]}>
                   <Edit3 size={22} color={ui.primario} />
                 </View>
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.modalTitle, isPhone && corp.modalTitlePhone, { color: ui.texto }]} numberOfLines={2}>
                     {t('registroCliente.modalUpdateTitle', 'Actualizar Datos Personales')}
                   </Text>
@@ -1840,12 +1865,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textAlign: 'center',
   },
-  tableScroll: {
-    minHeight: 280,
-  },
-  table: {
-    minWidth: 1350,
-  },
   tableHeadRow: {
     flexDirection: 'row',
     backgroundColor: Colors.surface,
@@ -2059,6 +2078,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   modalCloseBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 6,
     borderRadius: 6,
     backgroundColor: Colors.surface,
@@ -2083,7 +2106,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   modalInput: {
-    height: 38,
+    minHeight: 44,
     borderRadius: 6,
     backgroundColor: Colors.background,
     borderWidth: 1,
@@ -2100,7 +2123,9 @@ const styles = StyleSheet.create({
   },
   modalPill: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    minHeight: 40,
+    justifyContent: 'center',
     borderRadius: 6,
     backgroundColor: Colors.surface,
     borderWidth: 1,
@@ -2129,6 +2154,7 @@ const styles = StyleSheet.create({
   },
   modalFooter: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: 10,
@@ -2141,7 +2167,9 @@ const styles = StyleSheet.create({
   modalCancelBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 6,
@@ -2157,7 +2185,9 @@ const styles = StyleSheet.create({
   modalSubmitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 6,
@@ -2182,33 +2212,36 @@ const corp = StyleSheet.create({
   pageTitle: { fontSize: 19, fontWeight: '700', color: '#172C41', letterSpacing: -0.3 },
   pageTitlePhone: { fontSize: 15 },
   pageSubtitle: { fontSize: 11.5, marginTop: 2, color: '#718096' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  actionsPhone: { gap: 5, justifyContent: 'flex-end', width: '100%' },
+  actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  actionsPhone: { gap: 6, justifyContent: 'flex-end', width: '100%' },
   smallButton: { height: 36, paddingHorizontal: 11, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, borderWidth: 1, borderColor: '#DDE5EF', backgroundColor: '#FFFFFF', borderRadius: 7 },
-  iconOnly: { width: 36, paddingHorizontal: 0 },
+  smallButtonPhone: { minHeight: 44, height: 44 },
+  iconOnly: { width: 44, height: 44, paddingHorizontal: 0 },
   smallButtonText: { fontSize: 12, fontWeight: '600', color: '#285B8D' },
   disabledButton: { opacity: 0.45 },
   mainButton: { minHeight: 36, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#285B8D', borderRadius: 7 },
-  mainButtonPhone: { paddingHorizontal: 9 },
+  mainButtonPhone: { minHeight: 44, paddingHorizontal: 12 },
   mainButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   body: { flex: 1, minHeight: 0, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, gap: 10 },
   bodyPhone: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 7 },
   bodyShort: { gap: 6, paddingTop: 5, paddingBottom: 5 },
   metrics: { flexDirection: 'row', gap: 9 },
-  metricsPhone: { gap: 5 },
+  metricsPhone: { flexWrap: 'wrap', gap: 6 },
   metric: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: '#DEE5ED', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  metricPhone: { flexDirection: 'column', alignItems: 'flex-start', gap: 1, paddingVertical: 6, paddingHorizontal: 6 },
+  metricPhone: { flex: 0, flexBasis: '48%', flexGrow: 1, flexDirection: 'column', alignItems: 'flex-start', gap: 1, paddingVertical: 8, paddingHorizontal: 10 },
   metricShort: { paddingVertical: 5 },
   metricLabel: { fontSize: 10.5, fontWeight: '600', color: '#637388' },
   metricValue: { fontSize: 21, fontWeight: '800', color: '#1F3F5E' },
   metricValuePhone: { fontSize: 17 },
   filters: { flexDirection: 'row', gap: 9, padding: 9, borderRadius: 8, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DEE5ED', alignItems: 'center', minHeight: 55 },
-  filtersPhone: { flexDirection: 'column', alignItems: 'stretch', gap: 5, minHeight: 0, padding: 7 },
+  filtersPhone: { flexDirection: 'column', alignItems: 'stretch', gap: 6, minHeight: 0, padding: 8 },
   searchBox: { flex: 1, minWidth: 140, height: 36, flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderColor: '#DDE5EF', backgroundColor: '#FFFFFF', borderRadius: 6, paddingHorizontal: 9 },
+  searchBoxPhone: { flex: 0, width: '100%', minWidth: 0, minHeight: 44, height: 44 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 12.5, color: '#182C40', paddingVertical: 0, outlineWidth: 0 },
   filterScroll: { flexGrow: 0, flexShrink: 1 },
   filterChips: { gap: 5, alignItems: 'center', paddingVertical: 1 },
   filterChip: { backgroundColor: '#F5F7FA', borderRadius: 5, borderWidth: 1, borderColor: '#E2E8F0', paddingHorizontal: 9, paddingVertical: 7, justifyContent: 'center', minHeight: 31 },
+  filterChipPhone: { minHeight: 44, paddingHorizontal: 12 },
   filterChipActive: { backgroundColor: '#EAF1F9', borderColor: '#93B0CB' },
   filterChipText: { color: '#5A6B7F', fontSize: 11, fontWeight: '600' },
   filterChipTextActive: { color: '#285B8D', fontWeight: '700' },
@@ -2218,7 +2251,7 @@ const corp = StyleSheet.create({
   listTitle: { flexShrink: 1, color: '#1C334A', fontWeight: '700', fontSize: 13.5 },
   count: { color: '#285B8D', fontSize: 11, fontWeight: '700', backgroundColor: '#EAF1F9', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' },
   selectedText: { color: '#718096', maxWidth: '35%', fontSize: 11 },
-  tableHorizontal: { flex: 1, minHeight: 0 },
+  tableHorizontal: { flex: 1, minHeight: 0, width: '100%' },
   tableWidth: { flex: 1, minWidth: 950, minHeight: 0 },
   tableHead: { flexDirection: 'row', alignItems: 'center', minHeight: 37, backgroundColor: '#F5F7FA', borderBottomWidth: 1, borderBottomColor: '#DEE5ED', paddingHorizontal: 10 },
   th: { color: '#5D6D7E', fontSize: 10, fontWeight: '700', letterSpacing: 0.3, paddingHorizontal: 5 },
@@ -2232,9 +2265,9 @@ const corp = StyleSheet.create({
   clientMeta: { fontSize: 10.5, color: '#718096', marginTop: 2 },
   statePill: { borderRadius: 4, borderWidth: 1, paddingHorizontal: 6, paddingVertical: 4, alignSelf: 'flex-start', maxWidth: '100%' },
   stateText: { fontSize: 10, fontWeight: '700' },
-  moreButton: { width: 44, height: 43, alignItems: 'center', justifyContent: 'center' },
-  copyIcon: { width: 24, height: 28, justifyContent: 'center', alignItems: 'center' },
-  clientMobile: { flexDirection: 'row', alignItems: 'center', height: 68, gap: 9, paddingHorizontal: 9, borderBottomWidth: 1, borderBottomColor: '#EDF0F4' },
+  moreButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  copyIcon: { width: 28, height: 28, justifyContent: 'center', alignItems: 'center' },
+  clientMobile: { flexDirection: 'row', alignItems: 'center', minHeight: 74, gap: 9, paddingHorizontal: 9, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EDF0F4' },
   clientMobileDetails: { flex: 1, minWidth: 0 },
   avatar: { width: 34, height: 34, borderRadius: 7, backgroundColor: '#EAF1F9', alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontWeight: '800', color: '#285B8D', fontSize: 11.5 },
@@ -2248,13 +2281,13 @@ const corp = StyleSheet.create({
   dialogHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 15, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E2E8F0' },
   dialogTitle: { color: '#182C40', fontSize: 16, fontWeight: '700' },
   dialogSubtitle: { color: '#728097', fontSize: 11, marginTop: 2 },
-  dialogClose: { height: 34, width: 34, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: '#F4F6F9' },
+  dialogClose: { height: 44, width: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 6, backgroundColor: '#F4F6F9' },
   dialogBody: { flexShrink: 1, minHeight: 0 },
   detailRow: { flexDirection: 'row', gap: 10, paddingVertical: 9, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#EFF2F5' },
   detailLabel: { width: 74, color: '#718096', fontSize: 11.5 },
   detailValue: { flex: 1, color: '#1F3448', fontSize: 11.5, fontWeight: '600' },
-  dialogActions: { padding: 10, gap: 4 },
-  dialogAction: { minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 6, paddingHorizontal: 12, backgroundColor: '#F7F9FC' },
+  dialogActions: { padding: 10, gap: 6 },
+  dialogAction: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 6, paddingHorizontal: 12, backgroundColor: '#F7F9FC' },
   dialogActionText: { color: '#244766', fontWeight: '600', fontSize: 12.5 },
   formRowMobile: { flexDirection: 'column', alignItems: 'stretch', width: '100%' },
   fullFormCol: { width: '100%', flexGrow: 0, flexShrink: 0, marginLeft: 0, marginRight: 0 },

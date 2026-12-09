@@ -8,11 +8,11 @@ import {
   TextInput,
   ActivityIndicator,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
 import { CalendarDays, Check, Filter, RotateCcw, Search, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../services/themeService';
+import { useResponsive } from '../hooks/useResponsive';
 import { api } from '../services/api';
 import { SCREENS } from '../constants/Screens';
 import ControlFecha, { obtenerFechaHoyDDMMYYYY } from '../components/ControlFecha';
@@ -57,8 +57,8 @@ export const CobrosScreen: React.FC<CobrosScreenProps> = ({ onNavigate, onBack }
   const { t } = useTranslation();
   const tema = useTheme();
   const tokens = tema.tokens;
-  const { width } = useWindowDimensions();
-  const esCompacto = width < 768;
+  const { isMobile } = useResponsive();
+  const esCompacto = isMobile;
 
   // Estados de datos
   const [items, setItems] = useState<ItemCobro[]>([]);
@@ -544,11 +544,32 @@ export const CobrosScreen: React.FC<CobrosScreenProps> = ({ onNavigate, onBack }
                   </View>
 
                   <View style={styles.tarjetaCobroAcciones}>
-                    <View>
+                    <View style={styles.tarjetaCobroVencimientoWrap}>
                       <Text style={[styles.tarjetaCobroEtiqueta, { color: tokens.textoSuave }]}>Vencimiento</Text>
-                      <Text style={[styles.tdFecha, { color: esVencido ? tokens.error : tokens.texto }]}>
-                        {item.fechaVencimiento || '-'}
-                      </Text>
+                      <View style={styles.tarjetaCobroFechaFila}>
+                        <Text style={[styles.tdFecha, { color: esVencido ? tokens.error : tokens.texto }]}>
+                          {item.fechaVencimiento || '-'}
+                        </Text>
+                        {esVencido ? (
+                          <View style={[styles.badgeDias, { backgroundColor: tokens.errorSuave }]}>
+                            <Text style={[styles.badgeDiasText, { color: tokens.error }]}>
+                              {item.diasVencido} d de atraso
+                            </Text>
+                          </View>
+                        ) : item.diasVencido >= -7 ? (
+                          <View style={[styles.badgeDias, { backgroundColor: tokens.advertenciaSuave }]}>
+                            <Text style={[styles.badgeDiasText, { color: tokens.advertencia }]}>
+                              En {Math.abs(item.diasVencido)} d
+                            </Text>
+                          </View>
+                        ) : (
+                          <View style={[styles.badgeDias, { backgroundColor: tokens.superficieSuave }]}>
+                            <Text style={[styles.badgeDiasText, { color: tokens.textoSuave }]}>
+                              En {Math.abs(item.diasVencido)} d
+                            </Text>
+                          </View>
+                        )}
+                      </View>
                     </View>
                     <TouchableOpacity
                       style={[styles.btnCobrar, { backgroundColor: tokens.primario }]}
@@ -563,8 +584,8 @@ export const CobrosScreen: React.FC<CobrosScreenProps> = ({ onNavigate, onBack }
             })}
           </ScrollView>
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={true}>
-            <View style={{ minWidth: 960 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ minWidth: '100%' }}>
+            <View style={{ minWidth: 960, width: '100%' }}>
               {/* ENCABEZADOS ORDENABLES (CLIC PARA ORDENAR) */}
               <View style={[styles.tableHeaderRow, { backgroundColor: tokens.fondo, borderBottomColor: tokens.borde }]}>
                 {/* 1. Cliente */}
@@ -1242,8 +1263,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   btnCobrar: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 44,
+    justifyContent: 'center',
     borderRadius: 8,
   },
   btnCobrarText: {
@@ -1294,9 +1317,20 @@ const styles = StyleSheet.create({
   },
   tarjetaCobroAcciones: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
+  },
+  tarjetaCobroVencimientoWrap: {
+    flex: 1,
+    minWidth: 140,
+  },
+  tarjetaCobroFechaFila: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
   },
   loadingBox: {
     padding: 40,

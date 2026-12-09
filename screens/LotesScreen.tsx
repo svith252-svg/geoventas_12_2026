@@ -15,9 +15,9 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { Layout, useResponsive } from '../constants/Layout';
 import {
   AlertTriangle,
   ArrowRight,
@@ -50,6 +50,7 @@ import { ModalSeleccionConBuscador } from '../components/ui';
 import { useTheme } from '../services/themeService';
 import { getUserSession } from '../services/sessionStorage';
 import { esUsuarioOwner, normalizarRol } from '../services/permisosService';
+import { useMarcoPaginaContext } from '../components/ui/MarcoPagina';
 
 export interface LotesScreenProps {
   onNavigate: (screenName: string, params?: any) => void;
@@ -226,9 +227,9 @@ function ModalBase({
   footer?: React.ReactNode;
   locked?: boolean;
 }) {
-  const { width } = useWindowDimensions();
+  const { isMobile } = useResponsive();
   const { tokens } = useTheme();
-  const mobile = width < 600;
+  const mobile = isMobile;
 
   return (
     <Modal
@@ -281,9 +282,10 @@ export default function LotesScreen({
   onNavigate,
   routeParams,
 }: LotesScreenProps) {
+  const { estiloScrollContenido } = useMarcoPaginaContext();
   const { t } = useTranslation();
   const { tokens } = useTheme();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, isMobile } = useResponsive();
 
   const [projects, setProjects] = useState<ProyectoVista[]>([]);
   const [selectedProject, setSelectedProject] = useState('');
@@ -349,7 +351,7 @@ export default function LotesScreen({
   );
 
   const availableWidth = layoutWidth || Math.min(windowWidth, 1440);
-  const compact = availableWidth < 680;
+  const compact = availableWidth < Layout.breakpoints.tabletMin;
   const loading = loadingProjects || loadingLots;
 
   const columns = Math.max(
@@ -1013,7 +1015,7 @@ export default function LotesScreen({
       <View
         style={[
           styles.content,
-          { paddingHorizontal: windowWidth < 600 ? 12 : 20 },
+          { paddingHorizontal: isMobile ? 12 : 20 },
         ]}
         onLayout={({ nativeEvent }) => {
           const width = nativeEvent.layout.width;
@@ -1186,6 +1188,7 @@ export default function LotesScreen({
             contentContainerStyle={[
               styles.listContent,
               (loading || !!error || !filteredLots.length) && styles.emptyList,
+              estiloScrollContenido,
             ]}
             columnWrapperStyle={columns > 1 ? styles.gridRow : undefined}
             ItemSeparatorComponent={() => <View style={styles.separator} />}

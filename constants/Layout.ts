@@ -1,5 +1,15 @@
-import { useMemo } from 'react';
-import { useWindowDimensions, Platform } from 'react-native';
+import React, { createContext, useContext, useMemo } from 'react';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  BREAKPOINTS_RESPONSIVE,
+  useResponsive,
+  BreakpointResponsive,
+  EstadoResponsive,
+} from '../hooks/useResponsive';
+
+export { useResponsive, BREAKPOINTS_RESPONSIVE };
+export type { BreakpointResponsive, EstadoResponsive };
 
 /**
  * ============================================================================
@@ -41,13 +51,15 @@ export const Layout = {
   // 3. BREAKPOINTS ESTÁNDAR DEL SISTEMA
   // --------------------------------------------------------------------------
   breakpoints: {
-    mobileMax: 719,     // Móvil: < 720px (1 columna, drawer lateral, tabs inferiores)
-    tabletMin: 720,     // Tablet / Laptop compacta: 720px - 1024px
-    tabletMax: 1024,
-    desktopMin: 1025,   // Escritorio: > 1024px (Sidebar fijo, marco 1600px centrado)
-    ultraMin: 1601,     // Pantallas amplias: > 1600px (Centrado perfecto a 1600px)
+    compactMax: BREAKPOINTS_RESPONSIVE.compactMax,
+    mobileMax: BREAKPOINTS_RESPONSIVE.mobileMax,     // Móvil: < 720px (1 columna, drawer lateral, tabs inferiores)
+    tabletMin: BREAKPOINTS_RESPONSIVE.tabletMin,     // Tablet / Laptop compacta: 720px - 1024px
+    tabletMax: BREAKPOINTS_RESPONSIVE.tabletMax,
+    desktopMin: BREAKPOINTS_RESPONSIVE.desktopMin,   // Escritorio: > 1024px (Sidebar fijo, marco 1600px centrado)
+    ultraMin: BREAKPOINTS_RESPONSIVE.ultraMin,       // Pantallas amplias: > 1600px (Centrado perfecto a 1600px)
   },
 
+  breakpointCompact: 400,
   breakpointMobile: 720,
   breakpointTablet: 1024,
   breakpointDesktop: 1024,
@@ -216,8 +228,32 @@ export interface InsetsSeguros {
   right: number;
 }
 
+export interface EstadoSidebarLayout {
+  sidebarColapsada: boolean;
+  anchoPanelSidebar: number;
+  sidebarVisible: boolean;
+}
+
+export const ContextoSidebarLayout = createContext<EstadoSidebarLayout>({
+  sidebarColapsada: false,
+  anchoPanelSidebar: Layout.sidebarWidth,
+  sidebarVisible: false,
+});
+
+export function useEstadoSidebarLayout(): EstadoSidebarLayout {
+  return useContext(ContextoSidebarLayout);
+}
+
+export const ProveedorSidebarLayout: React.FC<{
+  value: EstadoSidebarLayout;
+  children: React.ReactNode;
+}> = ({ value, children }) =>
+  React.createElement(ContextoSidebarLayout.Provider, { value }, children);
+
 export interface MargenContenidoCalculado {
   lateral: number;
+  izquierda: number;
+  derecha: number;
   arriba: number;
   abajo: number;
   anchoMax: number;
@@ -243,30 +279,43 @@ export function calcularMargenMarco(
   anchoDisponible: number,
   altoDisponible: number,
   insets: InsetsSeguros = { top: 0, bottom: 0, left: 0, right: 0 },
-  esMovilExplicit?: boolean
+  esMovilExplicit?: boolean,
+  incluirInsetSuperior: boolean = true
 ): MargenContenidoCalculado {
-  const esMovil = esMovilExplicit !== undefined ? esMovilExplicit : (anchoDisponible < 720);
+  const esMovil =
+    esMovilExplicit !== undefined
+      ? esMovilExplicit
+      : anchoDisponible < Layout.breakpoints.tabletMin;
   const esAltoBajo = altoDisponible > 0 && altoDisponible < 500;
 
   // clamp(16px, 3vw, 56px) sobre el ancho disponible real
   let lateral = Math.min(56, Math.max(16, Math.round(anchoDisponible * 0.03)));
+  let izquierda = lateral;
+  let derecha = lateral;
 
   // 28px en escritorio, 16px en móvil; 8px en pantallas apaisadas ultra reducidas
-  let arriba = esAltoBajo ? 8 : (esMovil ? 16 : 28);
+  let arriba = esAltoBajo ? 8 : esMovil ? 16 : 28;
 
   // 24px inferior estándar
   let abajo = esAltoBajo ? 8 : 24;
 
   if (Platform.OS !== 'web') {
+    if (incluirInsetSuperior) {
+      arriba += insets.top || 0;
+    }
     abajo += insets.bottom || 0;
+    izquierda += insets.left || 0;
+    derecha += insets.right || 0;
     lateral += Math.max(insets.left || 0, insets.right || 0);
   }
 
   return {
     lateral,
+    izquierda,
+    derecha,
     arriba,
     abajo,
-    anchoMax: 1600,
+    anchoMax: Layout.maxContentWidth,
     esAltoBajo,
     anchoDisponible,
     altoDisponible,
@@ -277,28 +326,61 @@ export function calcularMargenMarco(
 /**
  * Hook reactivo para obtener los márgenes y anchoMax según las dimensiones de ventana
  */
-export function useMarcoContenido(anchoPersonalizado?: number): MargenContenidoCalculado {
-  const { width, height } = useWindowDimensions();
+export function useMarcoContenido(
+  anchoPersonalizado?: number,
+  sidebarColapsada?: boolean,
+  incluirInsetSuperior: boolean = true
+): MargenContenidoCalculado {
+  const { width, height, isMobile } = useResponsive();
+  const insetsSeguros = useSafeAreaInsets();
+  const estadoSidebar = useContext(ContextoSidebarLayout);
 
-  let insets: InsetsSeguros = { top: 0, bottom: 0, left: 0, right: 0 };
-  if (Platform.OS !== 'web') {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const safeArea = require('react-native-safe-area-context');
-      if (safeArea && typeof safeArea.useSafeAreaInsets === 'function') {
-        insets = safeArea.useSafeAreaInsets();
-      }
-    } catch {
-      insets = { top: 0, bottom: 0, left: 0, right: 0 };
-    }
-  }
+  const insets: InsetsSeguros =
+    Platform.OS === 'web'
+      ? { top: 0, bottom: 0, left: 0, right: 0 }
+      : {
+          top: insetsSeguros?.top || 0,
+          bottom: insetsSeguros?.bottom || 0,
+          left: insetsSeguros?.left || 0,
+          right: insetsSeguros?.right || 0,
+        };
+
+  const colapsadaEfectiva =
+    sidebarColapsada !== undefined ? sidebarColapsada : estadoSidebar.sidebarColapsada;
+  const anchoPanelSidebar = estadoSidebar.anchoPanelSidebar;
 
   return useMemo(() => {
-    // Si no se proporciona ancho personalizado, estimar el ancho disponible en web descontando el sidebar
-    const esEscritorioWeb = Platform.OS === 'web' && width >= 720;
-    const anchoReal = anchoPersonalizado || (esEscritorioWeb ? Math.max(360, width - Layout.sidebarWidth) : width);
-    return calcularMargenMarco(anchoReal, height, insets, width < 720);
-  }, [width, height, anchoPersonalizado, insets.top, insets.bottom, insets.left, insets.right]);
+    const esEscritorioWeb =
+      Platform.OS === 'web' && width >= Layout.breakpoints.tabletMin;
+    const anchoSidebarADescontar = colapsadaEfectiva
+      ? 0
+      : anchoPanelSidebar > 0
+      ? anchoPanelSidebar
+      : Layout.sidebarWidth;
+    const anchoReal =
+      anchoPersonalizado ||
+      (esEscritorioWeb ? Math.max(360, width - anchoSidebarADescontar) : width);
+
+    return calcularMargenMarco(
+      anchoReal,
+      height,
+      insets,
+      isMobile,
+      incluirInsetSuperior
+    );
+  }, [
+    width,
+    height,
+    isMobile,
+    anchoPersonalizado,
+    colapsadaEfectiva,
+    anchoPanelSidebar,
+    incluirInsetSuperior,
+    insets.top,
+    insets.bottom,
+    insets.left,
+    insets.right,
+  ]);
 }
 
 export default Layout;

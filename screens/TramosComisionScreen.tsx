@@ -9,9 +9,9 @@ import {
   ScrollView,
   Platform,
   Alert,
-  useWindowDimensions,
   ActivityIndicator,
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   Percent,
   PlusCircle,
@@ -93,8 +93,7 @@ export const TramosComisionScreen: React.FC<TramosComisionScreenProps> = ({
   const tokens = theme.tokens;
   const { estiloScrollContenido } = useMarcoPaginaContext();
   const styles = useMemo(() => crearEstilos(tokens), [tokens]);
-  const { width } = useWindowDimensions();
-  const isMobile = width < 768;
+  const { isMobile } = useResponsive();
 
   // Catálogos
   const [proyectos, setProyectos] = useState<Proyecto[]>([]);
@@ -622,9 +621,156 @@ export const TramosComisionScreen: React.FC<TramosComisionScreenProps> = ({
         </Card>
 
         {/* TABLA ESTILO EXCEL (COLUMNAS: PROYECTO | ASESOR | PORCENTAJE | MONTO) */}
-        <Card style={styles.excelTableCard}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true}>
-            <View style={{ minWidth: 960 }}>
+        <Card style={[styles.excelTableCard, isMobile && { overflow: 'visible' }]}>
+          {isLoading ? (
+            <View style={styles.loadingBox}>
+              <ActivityIndicator size="large" color={tokens.primario} />
+              <Text style={styles.loadingText}>Cargando hoja de cálculo de comisiones...</Text>
+            </View>
+          ) : displayedRows.length === 0 ? (
+            <View style={styles.emptyTableBox}>
+              <FileSpreadsheet size={44} color="#94A3B8" />
+              <Text style={styles.emptyTableTitle}>No hay filas en la hoja de cálculo</Text>
+              <Text style={styles.emptyTableSub}>
+                Haz clic en "+ Agregar Fila" para comenzar a colocar montos y porcentajes.
+              </Text>
+              <TouchableOpacity
+                style={styles.emptyAddBtn}
+                onPress={() => handleAddRow(5)}
+              >
+                <Plus size={16} color="#FFFFFF" />
+                <Text style={styles.emptyAddBtnText}>Crear Primera Fila (5%)</Text>
+              </TouchableOpacity>
+            </View>
+          ) : isMobile ? (
+            <View style={styles.listaTarjetasMovil}>
+              {displayedRows.map((row, idx) => (
+                <View
+                  key={row.key}
+                  style={[
+                    styles.tarjetaTramoMovil,
+                    row.isModified && styles.excelRowModified,
+                  ]}
+                >
+                  <View style={styles.tarjetaTramoCabecera}>
+                    <Text style={styles.tarjetaTramoTitulo}>Regla #{idx + 1}</Text>
+                    {(row.isModified || row.isNew) && (
+                      <View style={styles.insigniaSinGuardar}>
+                        <Text style={styles.insigniaSinGuardarTexto}>Sin guardar</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <View>
+                    <Text style={styles.etiquetaCampoMovil}>Proyecto</Text>
+                    <Select
+                      value={row.proyectoId}
+                      onChange={(val) => handleUpdateRowCell(row.key, 'proyectoId', val)}
+                      options={proyectoSelectOptions}
+                    />
+                  </View>
+
+                  <View>
+                    <Text style={styles.etiquetaCampoMovil}>Asesor</Text>
+                    <View style={styles.filaAsesorMovil}>
+                      <TouchableOpacity
+                        style={[styles.advisorCellBtn, styles.selectorAsesorMovil]}
+                        onPress={() => handleOpenAsesorModalForRow(row.key)}
+                        activeOpacity={0.75}
+                      >
+                        <View style={styles.advisorCellAvatar}>
+                          <User size={14} color={tokens.primario} />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={styles.advisorCellName} numberOfLines={1}>
+                            {row.asesorId ? row.asesorNombre : 'Todos los Asesores (Global)'}
+                          </Text>
+                          <Text style={styles.advisorCellSub} numberOfLines={1}>
+                            {row.asesorId ? 'Asesor Específico' : 'Toca para buscar'}
+                          </Text>
+                        </View>
+                        <View style={styles.cellSearchIconBtn}>
+                          <Search size={14} color="#FFFFFF" />
+                        </View>
+                      </TouchableOpacity>
+                      {Boolean(row.asesorId) && (
+                        <TouchableOpacity
+                          style={styles.botonLimpiarAsesorMovil}
+                          onPress={() => {
+                            handleUpdateRowCell(row.key, 'asesorId', '');
+                            handleUpdateRowCell(row.key, 'asesorNombre', 'Todos los Asesores');
+                          }}
+                          accessibilityLabel="Limpiar asesor"
+                        >
+                          <X size={16} color="#EF4444" />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
+
+                  <View style={styles.filaDosColumnasMovil}>
+                    <View style={styles.columnaCampoMovil}>
+                      <Text style={styles.etiquetaCampoMovil}>Porcentaje (%)</Text>
+                      <ThemedTextInput
+                        value={row.porcentajeStr}
+                        onChangeText={(val) => handleUpdateRowCell(row.key, 'porcentajeStr', val)}
+                        keyboardType="numeric"
+                        placeholder="5.0"
+                        suffix="%"
+                        compact
+                        containerStyle={{ width: '100%' }}
+                      />
+                    </View>
+                    <View style={styles.columnaCampoMovil}>
+                      <Text style={styles.etiquetaCampoMovil}>Monto (S/)</Text>
+                      <ThemedTextInput
+                        value={row.montoStr}
+                        onChangeText={(val) => handleUpdateRowCell(row.key, 'montoStr', val)}
+                        keyboardType="numeric"
+                        placeholder="30000"
+                        prefix="S/"
+                        compact
+                        containerStyle={{ width: '100%' }}
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.filaAccionesMovil}>
+                    <TouchableOpacity
+                      style={[
+                        styles.botonGuardarMovil,
+                        row.isModified && styles.rowSaveBtnActive,
+                        row.isSaving && { opacity: 0.6 },
+                      ]}
+                      onPress={() => handleSaveRow(row)}
+                      disabled={row.isSaving}
+                      accessibilityLabel="Guardar fila en BD"
+                    >
+                      {row.isSaving ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <>
+                          <Check size={15} color="#FFFFFF" />
+                          <Text style={styles.textoBotonGuardarMovil}>Guardar</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.botonEliminarMovil}
+                      onPress={() => handleDeleteRow(row)}
+                      accessibilityLabel="Eliminar fila"
+                    >
+                      <Trash2 size={15} color="#EF4444" />
+                      <Text style={styles.textoBotonEliminarMovil}>Eliminar</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ minWidth: '100%' }}>
+            <View style={{ minWidth: 1030, width: '100%' }}>
               {/* Encabezado de Columnas Excel */}
               <View style={styles.excelHeaderRow}>
                 <View style={[styles.excelTh, { width: 50, justifyContent: 'center' }]}>
@@ -652,28 +798,7 @@ export const TramosComisionScreen: React.FC<TramosComisionScreenProps> = ({
               </View>
 
               {/* Filas de la Hoja de Cálculo Excel */}
-              {isLoading ? (
-                <View style={styles.loadingBox}>
-                  <ActivityIndicator size="large" color={tokens.primario} />
-                  <Text style={styles.loadingText}>Cargando hoja de cálculo de comisiones...</Text>
-                </View>
-              ) : displayedRows.length === 0 ? (
-                <View style={styles.emptyTableBox}>
-                  <FileSpreadsheet size={44} color="#94A3B8" />
-                  <Text style={styles.emptyTableTitle}>No hay filas en la hoja de cálculo</Text>
-                  <Text style={styles.emptyTableSub}>
-                    Haz clic en "+ Agregar Fila" para comenzar a colocar montos y porcentajes.
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.emptyAddBtn}
-                    onPress={() => handleAddRow(5)}
-                  >
-                    <Plus size={16} color="#FFFFFF" />
-                    <Text style={styles.emptyAddBtnText}>Crear Primera Fila (5%)</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                displayedRows.map((row, idx) => {
+              {displayedRows.map((row, idx) => {
                   const isEven = idx % 2 === 0;
                   return (
                     <View
@@ -794,15 +919,15 @@ export const TramosComisionScreen: React.FC<TramosComisionScreenProps> = ({
                       </View>
                     </View>
                   );
-                })
-              )}
+                })}
             </View>
           </ScrollView>
+          )}
 
           {/* Pie de tabla con botón para agregar otra fila */}
-          <View style={styles.excelTableFooter}>
+          <View style={[styles.excelTableFooter, { flexWrap: 'wrap', gap: 8 }]}>
             <TouchableOpacity
-              style={styles.footerAddBtn}
+              style={[styles.footerAddBtn, isMobile && { minHeight: 44 }]}
               onPress={() => handleAddRow()}
             >
               <Plus size={15} color={tokens.primario} />
@@ -1405,6 +1530,115 @@ const crearEstilos = (tokens: any) => StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 13,
+  },
+  listaTarjetasMovil: {
+    padding: 12,
+    gap: 12,
+  },
+  tarjetaTramoMovil: {
+    borderWidth: 1,
+    borderColor: tokens.borde,
+    borderRadius: 8,
+    padding: 12,
+    gap: 10,
+    backgroundColor: tokens.superficie,
+  },
+  tarjetaTramoCabecera: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  tarjetaTramoTitulo: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: tokens.texto,
+  },
+  insigniaSinGuardar: {
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  insigniaSinGuardarTexto: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#B45309',
+  },
+  etiquetaCampoMovil: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: tokens.textoSuave,
+    marginBottom: 4,
+  },
+  filaAsesorMovil: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  selectorAsesorMovil: {
+    flex: 1,
+    minHeight: 44,
+    paddingVertical: 6,
+  },
+  botonLimpiarAsesorMovil: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FEF3F2',
+    borderWidth: 1,
+    borderColor: '#FECDCA',
+    borderRadius: 6,
+  },
+  filaDosColumnasMovil: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  columnaCampoMovil: {
+    flex: 1,
+    minWidth: 0,
+  },
+  filaAccionesMovil: {
+    flexDirection: 'row',
+    gap: 10,
+    borderTopWidth: 1,
+    borderTopColor: tokens.borde,
+    paddingTop: 10,
+  },
+  botonGuardarMovil: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 6,
+    backgroundColor: '#94A3B8',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  textoBotonGuardarMovil: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  botonEliminarMovil: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 6,
+    backgroundColor: '#FEF3F2',
+    borderWidth: 1,
+    borderColor: '#FECDCA',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  textoBotonEliminarMovil: {
+    color: '#EF4444',
+    fontSize: 13,
+    fontWeight: '700',
   },
 
   // Simulador

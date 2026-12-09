@@ -9,9 +9,9 @@ import {
   StyleProp,
   ViewStyle,
   TextStyle,
-  useWindowDimensions,
 } from 'react-native';
 import { Fonts } from '../../constants/Typography';
+import { useResponsive } from '../../constants/Layout';
 import { useTheme } from '../../services/themeService';
 
 export interface InputProps extends TextInputProps {
@@ -43,8 +43,7 @@ export function Input({
 }: InputProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const { width } = useWindowDimensions();
-  const isMobile = width < 640;
+  const { isMobile } = useResponsive();
   const theme = useTheme();
   const tokens = theme.tokens;
 

@@ -8,8 +8,8 @@ import {
   TextInput,
   ActivityIndicator,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   Printer,
   FileSpreadsheet,
@@ -98,8 +98,7 @@ function formatearFechaDDMMYYYY(d: Date): string {
 export const ReporteEgresosScreen: React.FC<ReporteEgresosScreenProps> = () => {
   const themeContext = useTheme();
   const isDark = (themeContext as any)?.isDark ?? false;
-  const { width } = useWindowDimensions();
-  const isMobile = width < 768;
+  const { isMobile } = useResponsive();
 
   const hoyStr = useMemo(() => obtenerFechaHoyDDMMYYYY(), []);
   const [fechaDesde, setFechaDesde] = useState<string>(hoyStr);
@@ -830,8 +829,75 @@ export const ReporteEgresosScreen: React.FC<ReporteEgresosScreenProps> = () => {
               </Text>
             </View>
           ) : tipoReporte === 'detallado' ? (
+            isMobile ? (
+              <View style={styles.listaTarjetasMovil}>
+                {egresosFiltrados.map((item, index) => {
+                  const d = parseFechaFlexible(item.fecha || item.fechaRegistro);
+                  const fechaStr = d ? formatearFechaDDMMYYYY(d) : (item.fecha || '-');
+                  const horaStr = d ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+
+                  return (
+                    <View
+                      key={item.id || index}
+                      style={[
+                        styles.tarjetaMovil,
+                        { backgroundColor: tokens.card, borderColor: tokens.borde },
+                      ]}
+                    >
+                      <View style={styles.tarjetaMovilCabecera}>
+                        <View style={styles.tarjetaMovilTituloWrap}>
+                          <Text style={[styles.tdBold, { color: tokens.texto }]}>
+                            {item.descripcion || 'Sin descripción'}
+                          </Text>
+                          <Text style={[styles.tdPequeno, { color: tokens.textoMuted }]}>
+                            #{index + 1} · {fechaStr}{horaStr ? ` ${horaStr}` : ''}
+                          </Text>
+                        </View>
+                        <Text style={[styles.tdMonto, { color: tokens.danger }]}>
+                          -{formatCurrency(Number(item.monto) || 0)}
+                        </Text>
+                      </View>
+
+                      <View style={[styles.tarjetaMovilDetalles, { borderTopColor: tokens.borde }]}>
+                        <View style={styles.tarjetaMovilDato}>
+                          <Text style={[styles.tarjetaMovilEtiqueta, { color: tokens.textoSec }]}>Beneficiario</Text>
+                          <Text style={[styles.td, { color: tokens.texto, fontWeight: '500' }]}>
+                            {item.nombreReceptor || '-'}
+                          </Text>
+                          {!!item.dniReceptor && (
+                            <Text style={[styles.tdPequeno, { color: tokens.textoMuted }]}>
+                              DNI: {item.dniReceptor}
+                            </Text>
+                          )}
+                        </View>
+                        <View style={styles.tarjetaMovilDato}>
+                          <Text style={[styles.tarjetaMovilEtiqueta, { color: tokens.textoSec }]}>Método de pago</Text>
+                          <Text style={[styles.td, { color: tokens.texto }]}>
+                            {item.tipoPago || 'Efectivo'}
+                          </Text>
+                          {!!item.numeroOperacion && (
+                            <Text style={[styles.tdPequeno, { color: tokens.textoMuted }]}>
+                              Op: {item.numeroOperacion}
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
+
+                <View style={[styles.tarjetaTotalMovil, { backgroundColor: tokens.cardSubtle, borderColor: tokens.bordeFuerte }]}>
+                  <Text style={[styles.tdFooterLbl, { color: tokens.texto, flex: 1 }]}>
+                    TOTAL EGRESOS ({egresosFiltrados.length})
+                  </Text>
+                  <Text style={[styles.tdFooterTotal, { color: tokens.danger }]}>
+                    -{formatCurrency(totalMontoEgresos)}
+                  </Text>
+                </View>
+              </View>
+            ) : (
             // ================= MODO DETALLADO =================
-            <ScrollView horizontal showsHorizontalScrollIndicator={true}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ minWidth: '100%' }}>
               <View style={styles.tablaWrap}>
                 {/* Encabezado */}
                 <View style={[styles.trHeader, { backgroundColor: tokens.cardSubtle, borderBottomColor: tokens.borde }]}>
@@ -904,9 +970,58 @@ export const ReporteEgresosScreen: React.FC<ReporteEgresosScreenProps> = () => {
                 </View>
               </View>
             </ScrollView>
+            )
+          ) : isMobile ? (
+            <View style={styles.listaTarjetasMovil}>
+              {egresosConsolidados.map((item, index) => (
+                <View
+                  key={item.fechaKey || index}
+                  style={[
+                    styles.tarjetaMovil,
+                    { backgroundColor: tokens.card, borderColor: tokens.borde },
+                  ]}
+                >
+                  <View style={styles.tarjetaMovilCabecera}>
+                    <View style={styles.tarjetaMovilTituloWrap}>
+                      <Text style={[styles.tdBold, { color: tokens.texto }]}>
+                        {item.fechaFormateada}
+                      </Text>
+                      <Text style={[styles.tdPequeno, { color: tokens.textoMuted }]}>
+                        #{index + 1} · {item.cantidad} {item.cantidad === 1 ? 'egreso' : 'egresos'}
+                      </Text>
+                    </View>
+                    <Text style={[styles.tdMonto, { color: tokens.danger }]}>
+                      -{formatCurrency(item.totalMonto)}
+                    </Text>
+                  </View>
+                  <View style={[styles.tarjetaMovilPie, { borderTopColor: tokens.borde }]}>
+                    <Text style={[styles.tarjetaMovilEtiqueta, { color: tokens.textoSec }]}>
+                      Participación del total
+                    </Text>
+                    <Text style={[styles.tdBold, { color: tokens.texto }]}>
+                      {item.porcentaje.toFixed(1)}%
+                    </Text>
+                  </View>
+                </View>
+              ))}
+
+              <View style={[styles.tarjetaTotalMovil, { backgroundColor: tokens.cardSubtle, borderColor: tokens.bordeFuerte }]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.tdFooterLbl, { color: tokens.texto }]}>
+                    TOTAL GENERAL CONSOLIDADO
+                  </Text>
+                  <Text style={[styles.tdPequeno, { color: tokens.textoSec }]}>
+                    {egresosFiltrados.length} operaciones · 100.0%
+                  </Text>
+                </View>
+                <Text style={[styles.tdFooterTotal, { color: tokens.danger }]}>
+                  -{formatCurrency(totalMontoEgresos)}
+                </Text>
+              </View>
+            </View>
           ) : (
             // ================= MODO CONSOLIDADO =================
-            <ScrollView horizontal showsHorizontalScrollIndicator={true}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={true} contentContainerStyle={{ minWidth: '100%' }}>
               <View style={styles.tablaWrap}>
                 {/* Encabezado */}
                 <View style={[styles.trHeader, { backgroundColor: tokens.cardSubtle, borderBottomColor: tokens.borde }]}>
@@ -1222,6 +1337,59 @@ const styles = StyleSheet.create({
   },
   tablaWrap: {
     minWidth: 880,
+    width: '100%',
+  },
+  listaTarjetasMovil: {
+    padding: 12,
+    gap: 10,
+  },
+  tarjetaMovil: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    gap: 10,
+  },
+  tarjetaMovilCabecera: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  tarjetaMovilTituloWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  tarjetaMovilDetalles: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    borderTopWidth: 1,
+    paddingTop: 8,
+  },
+  tarjetaMovilDato: {
+    flex: 1,
+    minWidth: '45%',
+  },
+  tarjetaMovilEtiqueta: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  tarjetaMovilPie: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    paddingTop: 8,
+  },
+  tarjetaTotalMovil: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
   },
   trHeader: {
     flexDirection: 'row',

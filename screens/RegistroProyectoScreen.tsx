@@ -19,6 +19,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   Building2,
   Camera,
@@ -426,9 +427,10 @@ export default function RegistroProyectoScreen({
 }: RegistroProyectoScreenProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, isMobile } = useResponsive();
+  const { fontScale } = useWindowDimensions();
 
-  const esMovil = width < 640;
+  const esMovil = isMobile;
   const styles = useMemo(() => crearEstilos(UI), [theme]);
   const isDark = theme.id === 'oscuro';
   const progressFillColor =

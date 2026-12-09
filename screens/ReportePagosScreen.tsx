@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Colors } from '../constants/Colors';
 import { useTheme } from '../services/themeService';
+import { useResponsive } from '../hooks/useResponsive';
 import { mockPayments } from '../data/mockData';
 import { BadgeCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ export default function ReportePagosScreen({ onBack }: ReportePagosScreenProps) 
   const theme = useTheme();
   const tokens = theme.tokens;
   const { t } = useTranslation();
+  const { isMobile } = useResponsive();
 
   return (
     <View style={styles.container}>
@@ -24,11 +26,22 @@ export default function ReportePagosScreen({ onBack }: ReportePagosScreenProps) 
         <Text style={[styles.headerTitle, { color: tokens.texto }]} numberOfLines={1}>{t('reportePagos.title', 'Reporte Consolidado de Pagos')}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          !isMobile && styles.scrollContentGrid,
+        ]}
+      >
         {mockPayments.map(p => (
-          <View key={p.id} style={styles.payCard}>
+          <View
+            key={p.id}
+            style={[
+              styles.payCard,
+              !isMobile && styles.payCardGrid,
+            ]}
+          >
             <View style={styles.cardHeader}>
-              <View>
+              <View style={styles.cardHeaderInfo}>
                 <Text style={styles.clientName}>{p.clientName}</Text>
                 <Text style={styles.lotInfo}>
                   {t('registroPago.lotWithNumber', 'Lote {{number}}', { number: p.lotNumber })} - {p.concept}
@@ -85,6 +98,11 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 32,
   },
+  scrollContentGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
   payCard: {
     backgroundColor: Colors.cardBg,
     borderRadius: 12,
@@ -93,10 +111,22 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
   },
+  payCardGrid: {
+    flexBasis: '48.5%',
+    flexGrow: 1,
+    marginBottom: 0,
+    minWidth: 300,
+  },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  cardHeaderInfo: {
+    flex: 1,
+    minWidth: 0,
   },
   clientName: {
     fontSize: 15,
@@ -112,6 +142,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     color: Colors.primary,
+    flexShrink: 0,
   },
   divider: {
     height: 1,
@@ -122,6 +153,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -140,5 +173,6 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 11,
     color: Colors.textMuted,
+    flexShrink: 1,
   }
 });

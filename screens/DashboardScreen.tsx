@@ -19,8 +19,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  useWindowDimensions,
 } from 'react-native';
+import { Layout, useResponsive } from '../constants/Layout';
 import {
   Calculator,
   CreditCard,
@@ -45,6 +45,7 @@ import { api } from '../services/api';
 import { DashboardResumen } from '../types';
 import { useTheme } from '../services/themeService';
 import { conAlfa } from '../utils/coloresNavegador';
+import { useMarcoPaginaContext } from '../components/ui/MarcoPagina';
 
 // ============================================================
 // 01. PROPIEDADES, TIPOS Y CONFIGURACIÓN
@@ -337,9 +338,10 @@ export default function DashboardScreen({
   user,
   onNavigate,
 }: DashboardScreenProps) {
+  const { estiloScrollContenido } = useMarcoPaginaContext();
   const { t } = useTranslation();
   const theme = useTheme();
-  const window = useWindowDimensions();
+  const window = useResponsive();
   const margen = useMarcoContenido();
 
   const [layout, setLayout] = useState({ width: 0, height: 0 });
@@ -370,8 +372,8 @@ export default function DashboardScreen({
   const inFlight = useRef(false);
 
   const anchoEfectivo = layout.width || window.width;
-  const compact = anchoEfectivo < 768;
-  const modalCompact = window.width < 640;
+  const compact = anchoEfectivo < Layout.breakpoints.tabletMin;
+  const modalCompact = window.isMobile;
   const modalHeight = Math.min(720, Math.max(180, window.height - 32));
 
   const userRole = String(user?.role || user?.rol || '')
@@ -718,6 +720,7 @@ export default function DashboardScreen({
       contentContainerStyle={[
         styles.contenedorContenido,
         compact && styles.contenedorContenidoCompacto,
+        estiloScrollContenido,
       ]}
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;

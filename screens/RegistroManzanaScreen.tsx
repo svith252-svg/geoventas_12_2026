@@ -14,6 +14,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Layout, useResponsive } from '../constants/Layout';
 import {
   Building2,
   Check,
@@ -202,8 +203,8 @@ function SmallModal({
   onClose: () => void;
   children: React.ReactNode;
 }) {
-  const { width } = useWindowDimensions();
-  const compact = width < 600;
+  const { isMobile } = useResponsive();
+  const compact = isMobile;
 
   return (
     <Modal
@@ -260,7 +261,8 @@ export default function RegistroManzanaScreen({
   routeParams,
 }: RegistroManzanaScreenProps) {
   const { t } = useTranslation();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, isMobile } = useResponsive();
+  const { fontScale } = useWindowDimensions();
   const { theme } = useTheme();
   const tokens = theme.tokens;
   const { estiloScrollContenido } = useMarcoPaginaContext();
@@ -271,7 +273,7 @@ export default function RegistroManzanaScreen({
 
   const effectiveWidth = availableWidth / Math.max(fontScale, 1);
   const wide = effectiveWidth >= 960;
-  const compact = effectiveWidth < 600;
+  const compact = effectiveWidth < Layout.breakpoints.tabletMin;
 
   const requestedProject = String(
     routeParams?.projectId ?? routeParams?.proyectoId ?? '',
@@ -1001,7 +1003,7 @@ export default function RegistroManzanaScreen({
       <View
         style={[
           styles.page,
-          { paddingHorizontal: width < 600 ? 12 : 20 },
+          { paddingHorizontal: isMobile ? 12 : 20 },
         ]}
         onLayout={({ nativeEvent }) => {
           const nextWidth = nativeEvent.layout.width;

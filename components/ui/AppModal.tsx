@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Animated,
-  useWindowDimensions,
   Platform,
   KeyboardAvoidingView,
   ScrollView,
@@ -16,7 +15,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { X } from 'lucide-react-native';
-import { Layout } from '../../constants/Layout';
+import { Layout, useResponsive } from '../../constants/Layout';
 import { Fonts } from '../../constants/Typography';
 import { useTheme } from '../../services/themeService';
 
@@ -76,8 +75,7 @@ export function AppModal({
   footer,
   showCloseButton = true,
 }: AppModalProps) {
-  const { width, height } = useWindowDimensions();
-  const isMobile = width < 640;
+  const { width, height, isMobile } = useResponsive();
   const theme = useTheme();
   const tokens = theme.tokens;
 
@@ -228,8 +226,7 @@ function HeaderCloseButton({
   color: string;
   hoverBg: string;
 }) {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 720;
+  const { width, isMobile } = useResponsive();
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -318,8 +315,7 @@ function Body({
 }
 
 function Footer({ children, style }: AppModalFooterProps) {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 640;
+  const { width, isMobile } = useResponsive();
   const theme = useTheme();
   const tokens = theme.tokens;
   const borderColor = tokens.borde;

@@ -8,10 +8,10 @@ import {
   StyleProp,
   ViewStyle,
   TextStyle,
-  useWindowDimensions,
 } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
 import { Fonts } from '../../constants/Typography';
+import { useResponsive } from '../../constants/Layout';
 import { useTheme } from '../../services/themeService';
 import { ModalSeleccionConBuscador } from './ModalSeleccionConBuscador';
 
@@ -57,8 +57,7 @@ export function Select({
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const { width } = useWindowDimensions();
-  const isMobile = width < 640;
+  const { isMobile } = useResponsive();
   const theme = useTheme();
   const tokens = theme.tokens;
 

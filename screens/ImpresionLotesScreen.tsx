@@ -13,7 +13,6 @@ import {
   Alert,
   Modal,
   Switch,
-  useWindowDimensions,
 } from 'react-native';
 import { Colors } from '../constants/Colors';
 import {
@@ -53,6 +52,7 @@ import { api } from '../services/api';
 import { Empresa, Proyecto, Manzana, Lote, ReporteLoteImpresion, Cliente, Asesor, Prestamo, Pago, PlanillaComision } from '../types';
 import CustomModal from '../components/CustomModal';
 import { useTranslation } from 'react-i18next';
+import { useResponsive } from '../constants/Layout';
 import { SCREENS } from '../constants/Screens';
 import { PRINT_STYLES } from '../utils/print';
 import { useTheme } from '../services/themeService';
@@ -111,7 +111,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
   const [fechaEditando, setFechaEditando] = useState<'desde' | 'hasta' | null>(null);
   const [mesCalendario, setMesCalendario] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const styles = useMemo(() => createStyles(tokens), [tokens]);
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight, isSmallMobile } = useResponsive();
   // La altura se mide dentro del contenedor del navegador / menú existente.
   const [altoDisponible, setAltoDisponible] = useState(windowHeight);
   const [altoTabla, setAltoTabla] = useState(320);
@@ -4612,7 +4612,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
       </View>
 
       <Modal visible={fechaEditando !== null} transparent animationType="fade" onRequestClose={() => setFechaEditando(null)}>
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}><View style={[styles.modalCard, { maxWidth: 400 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}><View style={[styles.modalCard, { maxWidth: 400 }]}>
           <View style={styles.modalHeader}><Text style={styles.modalHeaderTitle}>{fechaEditando === 'desde' ? 'Fecha inicial' : 'Fecha final'}</Text><TouchableOpacity accessibilityLabel="Cerrar calendario" style={styles.modalCloseBtn} onPress={() => setFechaEditando(null)}><X size={20} color={tokens.texto} /></TouchableOpacity></View>
           <ScrollView style={{ maxHeight: Math.max(100, windowHeight - 200) }}>
             <View style={styles.calendarNav}>
@@ -4643,7 +4643,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
       {/* Formularios acotados; cabecera y cierre siempre visibles. */}
       <Modal visible={mostrarFiltros && !fechaEditando && !modalProyectoVisible && !modalManzanaVisible && !modalLoteVisible && !modalClienteVisible && !modalAsesorVisible}
         transparent animationType="fade" onRequestClose={() => setMostrarFiltros(false)}>
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 860 }]}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalHeaderTitle}>Buscar y filtrar</Text>
@@ -4720,7 +4720,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         </View>
       </Modal>
       <Modal visible={modalTiposReporte} transparent animationType="fade" onRequestClose={() => setModalTiposReporte(false)}>
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 480 }]}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalHeaderTitle}>Seleccionar reporte</Text>
@@ -4751,7 +4751,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         animationType="fade"
         onRequestClose={() => setModalProyectoVisible(false)}
       >
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 540 }]}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -4881,7 +4881,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         animationType="fade"
         onRequestClose={() => setModalManzanaVisible(false)}
       >
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 520 }]}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -5007,7 +5007,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         animationType="fade"
         onRequestClose={() => setModalLoteVisible(false)}
       >
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 580 }]}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -5153,7 +5153,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         animationType="fade"
         onRequestClose={() => setModalClienteVisible(false)}
       >
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 540 }]}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -5283,7 +5283,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         animationType="fade"
         onRequestClose={() => setModalAsesorVisible(false)}
       >
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 540 }]}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -5413,7 +5413,7 @@ export default function ImpresionLotesScreen({ onBack, onNavigate, initialTab, r
         animationType="fade"
         onRequestClose={() => setModalEmpresaVisible(false)}
       >
-        <View style={[styles.modalOverlay, { padding: windowWidth < 480 ? 12 : 24 }]}>
+        <View style={[styles.modalOverlay, { padding: isSmallMobile ? 12 : 24 }]}>
           <View style={[styles.modalCard, { maxWidth: 520, backgroundColor: tokens.superficie || (tokens.superficie || '#FFFFFF') }]}>
             <View style={[styles.modalHeader, { borderBottomColor: tokens.borde || '#DDE3DF' }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

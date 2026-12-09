@@ -9,8 +9,8 @@ import {
   ActivityIndicator,
   Modal,
   Platform,
-  useWindowDimensions
 } from 'react-native';
+import { useResponsive } from '../hooks/useResponsive';
 import type { TokensTema } from '../constants/Colors';
 import { useTheme } from '../services/themeService';
 import {
@@ -171,10 +171,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
   const { theme } = useTheme();
   const tokens = theme.tokens;
   const styles = createStyles(tokens);
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= 1024;
-  const isMobile = width < 768;
-  const isCompact = width < 600;
+  const { width, isDesktop, isMobile, isCompact } = useResponsive();
   const [pestaniaMovil, setPestaniaMovil] = useState<'clienteLote' | 'operacion' | 'pago'>('clienteLote');
 
   // ==========================================

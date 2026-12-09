@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { Colors } from '../constants/Colors';
 import { useTheme } from '../services/themeService';
+import { useResponsive } from '../hooks/useResponsive';
 import { mockAdvisors } from '../data/mockData';
 import { Award, Star, Mail, Phone } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ export default function ReporteAsesoresScreen({ onBack }: ReporteAsesoresScreenP
   const theme = useTheme();
   const tokens = theme.tokens;
   const { t } = useTranslation();
+  const { isMobile } = useResponsive();
 
   return (
     <View style={styles.container}>
@@ -24,9 +26,20 @@ export default function ReporteAsesoresScreen({ onBack }: ReporteAsesoresScreenP
         <Text style={[styles.headerTitle, { color: tokens.texto }]} numberOfLines={1}>{t('reporteAsesores.reportTitle', 'Reporte de Rendimiento Asesores')}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          !isMobile && styles.scrollContentGrid,
+        ]}
+      >
         {mockAdvisors.map(adv => (
-          <View key={adv.id} style={styles.card}>
+          <View
+            key={adv.id}
+            style={[
+              styles.card,
+              !isMobile && styles.cardGrid,
+            ]}
+          >
             <View style={styles.cardHeader}>
               <View style={styles.row}>
                 <Image
@@ -102,6 +115,11 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 32,
   },
+  scrollContentGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
   card: {
     backgroundColor: Colors.cardBg,
     borderRadius: 12,
@@ -110,14 +128,24 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
+  cardGrid: {
+    flexBasis: '48.5%',
+    flexGrow: 1,
+    marginBottom: 0,
+    minWidth: 300,
+  },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
+    minWidth: 0,
   },
   avatar: {
     width: 48,
@@ -128,6 +156,8 @@ const styles = StyleSheet.create({
   },
   profile: {
     marginLeft: 12,
+    flex: 1,
+    minWidth: 0,
   },
   name: {
     fontSize: 15,
@@ -172,6 +202,8 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
   },
   statCol: {
     flex: 1,

@@ -7,10 +7,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Linking,
-  useWindowDimensions,
 } from 'react-native';
 import { Colors } from '../constants/Colors';
-import { Layout } from '../constants/Layout';
+import { Layout, useResponsive } from '../constants/Layout';
 import { Fonts } from '../constants/Typography';
 import { MapPin, MessageCircle, Layers, Shield } from 'lucide-react-native';
 import { api } from '../services/api';
@@ -58,9 +57,8 @@ export default function VisorPublicoClienteScreen({
   proyectoId,
   onNavigateLogin,
 }: VisorPublicoClienteScreenProps) {
-  const { width } = useWindowDimensions();
+  const { isMobile } = useResponsive();
   const { tokens } = useTheme();
-  const isMobile = width < 768;
 
   const [loading, setLoading] = useState<boolean>(true);
   const [proyecto, setProyecto] = useState<ProyectoPublicoDto | null>(null);

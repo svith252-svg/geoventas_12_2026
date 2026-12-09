@@ -8,9 +8,9 @@ import {
   SafeAreaView,
   Modal,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useResponsive } from '../constants/Layout';
 import { Colors } from '../constants/Colors';
 import {
   Home,
@@ -55,7 +55,7 @@ export const MasterPage: React.FC<MasterPageProps> = ({
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const tokens = theme.tokens;
-  const { width, height } = useWindowDimensions();
+  const { width, height, isMobile } = useResponsive();
 
   const [menuVisible, setMenuVisible] = useState<boolean>(false);
   const [sidebarColapsada, setSidebarColapsada] = useState<boolean>(false);
@@ -149,7 +149,7 @@ export const MasterPage: React.FC<MasterPageProps> = ({
   }, [activeSubScreen]);
 
   // En entorno web y pantallas medianas/grandes (>= 720 px), el panel izquierdo actúa como Master Page permanente
-  const isMasterWeb = Platform.OS === 'web' && width >= 720;
+  const isMasterWeb = Platform.OS === 'web' && !isMobile;
 
   // Medidas y anchos responsivos estándar del navegador lateral
   const medidasSidebar = useMemo(
