@@ -7,6 +7,7 @@ import {
   StyleProp,
   ViewStyle,
   TextStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { useTheme } from '../../services/themeService';
 import { Layout } from '../../constants/Layout';
@@ -47,6 +48,7 @@ export function SelectChip<T = string | number>({
   textStyle,
   size = 'md',
 }: SelectChipProps<T>) {
+  const { width } = useWindowDimensions();
   const { theme } = useTheme();
   const tokens = theme.tokens;
 
@@ -72,6 +74,7 @@ export function SelectChip<T = string | number>({
       style={({ pressed }) => [
         styles.chip,
         size === 'sm' ? styles.chipSm : styles.chipMd,
+        size === 'sm' && width < 720 && { minHeight: 38 },
         {
           backgroundColor: effectiveSelected
             ? pressed

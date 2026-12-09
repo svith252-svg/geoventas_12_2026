@@ -725,7 +725,7 @@ export const ReporteEgresosScreen: React.FC<ReporteEgresosScreenProps> = () => {
             </View>
 
             {/* Búsqueda por texto libre */}
-            <View style={[styles.searchBox, { borderColor: tokens.borde, backgroundColor: tokens.cardSubtle }]}>
+            <View style={[styles.searchBox, isMobile && { minWidth: 0, width: '100%' }, { borderColor: tokens.borde, backgroundColor: tokens.cardSubtle }]}>
               <Search size={14} color={tokens.textoMuted} />
               <TextInput
                 style={[styles.searchInput, { color: tokens.texto }]}

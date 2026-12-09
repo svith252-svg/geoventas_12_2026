@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle, useWindowDimensions } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTheme } from '../../services/themeService';
 import { Fonts } from '../../constants/Typography';
@@ -21,6 +21,8 @@ export function Pagination({
   style,
   compact = true,
 }: PaginationProps) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 720;
   const { theme } = useTheme();
   const tokens = theme.tokens;
 
@@ -56,7 +58,9 @@ export function Pagination({
               backgroundColor: canPrev ? tokens.superficie : tokens.campoDeshabilitado,
             },
             !canPrev && styles.btnDisabled,
+            isMobile && { minWidth: 36, minHeight: 36 },
           ]}
+          hitSlop={isMobile ? 6 : undefined}
           disabled={!canPrev}
           onPress={() => onPageChange(page - 1)}
           accessibilityRole="button"
@@ -82,7 +86,9 @@ export function Pagination({
               backgroundColor: canNext ? tokens.superficie : tokens.campoDeshabilitado,
             },
             !canNext && styles.btnDisabled,
+            isMobile && { minWidth: 36, minHeight: 36 },
           ]}
+          hitSlop={isMobile ? 6 : undefined}
           disabled={!canNext}
           onPress={() => onPageChange(page + 1)}
           accessibilityRole="button"

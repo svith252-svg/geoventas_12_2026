@@ -4973,7 +4973,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
                 }}
               >
                 {/* Columna Izquierda: Información del Pago */}
-                <View style={{ flex: 1, minWidth: 260, gap: 4 }}>
+                <View style={{ flex: 1, minWidth: isMobile ? 0 : 260, width: isMobile ? '100%' : undefined, gap: 4 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <View style={{
                       paddingHorizontal: 8,
@@ -5269,7 +5269,7 @@ export default function RegistroPagoScreen({ onBack, onNavigate, routeParams }: 
           <View style={[styles.bodyLayout, isMobile && { padding: 8, gap: 8 }, { backgroundColor: tokens.fondo }]}>
         {/* COLUMNA IZQUIERDA: 1. EXPEDIENTE & PARTICIPANTES */}
         {(isDesktop || pestaniaMovil === 'clienteLote') && (
-          <View style={[styles.leftColCard, !isDesktop && styles.mobilePanelCard, { backgroundColor: tokens.superficie, borderColor: tokens.borde }]}>
+          <View style={[styles.leftColCard, !isDesktop && styles.mobilePanelCard, isMobile && { minWidth: 0, width: '100%' }, { backgroundColor: tokens.superficie, borderColor: tokens.borde }]}>
             <View style={[styles.cardHeaderBar, { backgroundColor: tokens.superficieSuave, borderBottomColor: tokens.borde }]}>
               <View style={styles.rowCenter6}>
                 <Users size={14} color={tokens.primario} />

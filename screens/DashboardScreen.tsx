@@ -732,7 +732,7 @@ export default function DashboardScreen({
           compact && { flexDirection: 'column', alignItems: 'stretch', gap: 10 },
         ]}
       >
-        <View style={[styles.columnaBienvenida, compact && { minWidth: 0 }]}>
+        <View style={[styles.columnaBienvenida, compact && { minWidth: 0, width: '100%' }]}>
           <Text style={[styles.textoSaludo, { color: theme.textColor }]}>
             {saludoBienvenida}, {userName}
           </Text>

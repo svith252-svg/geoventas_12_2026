@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   LayoutChangeEvent,
+  useWindowDimensions,
 } from 'react-native';
 import { Colors } from '../../constants/Colors';
 import { Fonts } from '../../constants/Typography';
@@ -30,9 +31,15 @@ export default function VisorPlanoVectorial({
   cumpleFiltros,
   loteSeleccionado,
   onSeleccionarLote,
-  alto = 520,
+  alto: altoProp,
 }: VisorPlanoVectorialProps) {
-  const [containerWidth, setContainerWidth] = useState<number>(800);
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const alto = altoProp ?? (
+    windowWidth < 720 ? Math.min(360, Math.round(windowHeight * 0.48)) : 520
+  );
+  const [containerWidth, setContainerWidth] = useState<number>(
+    Math.min(800, Math.max(280, windowWidth - 32)),
+  );
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const { width } = e.nativeEvent.layout;

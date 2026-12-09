@@ -2601,6 +2601,7 @@ const estilos = StyleSheet.create({
   },
   tarjetaMetricasMovil: {
     width: '100%',
+    minWidth: 0,
     paddingVertical: 24,
   },
   iconoCajaMetricas: {
@@ -2639,6 +2640,7 @@ const estilos = StyleSheet.create({
   },
   columnaAccionesMovil: {
     width: '100%',
+    minWidth: 0,
   },
   filaAccionesDobles: {
     flexDirection: 'row',

@@ -948,7 +948,8 @@ const styles = StyleSheet.create({
 
   // Sidebar usuarios
   sidebar: {
-    width: 270,
+    width: '100%',
+    maxWidth: 270,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,

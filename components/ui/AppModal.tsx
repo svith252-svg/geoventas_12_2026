@@ -228,11 +228,17 @@ function HeaderCloseButton({
   color: string;
   hoverBg: string;
 }) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 720;
   const [hovered, setHovered] = useState(false);
 
   return (
     <TouchableOpacity
-      style={[styles.closeButton, hovered && { backgroundColor: hoverBg }]}
+      style={[
+        styles.closeButton,
+        isMobile && { minWidth: 44, minHeight: 44 },
+        hovered && { backgroundColor: hoverBg },
+      ]}
       onPress={onClose}
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       accessibilityLabel="Cerrar modal"

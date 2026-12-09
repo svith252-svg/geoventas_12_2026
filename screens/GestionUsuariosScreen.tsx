@@ -2372,7 +2372,7 @@ const estilosBase = StyleSheet.create({
           right: 0,
           bottom: 0,
           width: '100vw',
-          height: '100vh',
+          height: '100%',
           zIndex: 150,
           backgroundColor: 'transparent',
           cursor: 'default',

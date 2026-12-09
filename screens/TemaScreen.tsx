@@ -636,7 +636,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   columnaTemasEscritorio: {
-    width: 320,
+    width: '100%',
+    maxWidth: 320,
     paddingRight: 22,
     borderRightWidth: 1,
   },

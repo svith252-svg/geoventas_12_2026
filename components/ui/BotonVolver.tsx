@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Pressable, StyleSheet, ViewStyle, StyleProp, useWindowDimensions } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { useTheme } from '../../services/themeService';
 
@@ -13,6 +13,7 @@ export interface BotonVolverProps {
  * Adaptable automáticamente a todos los temas visuales de GeoVentas.
  */
 export function BotonVolver({ onPress, style }: BotonVolverProps) {
+  const { width } = useWindowDimensions();
   const [hovered, setHovered] = useState<boolean>(false);
   const theme = useTheme();
   const tokens = theme.tokens;
@@ -34,6 +35,7 @@ export function BotonVolver({ onPress, style }: BotonVolverProps) {
       title="Volver"
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
+      hitSlop={width < 720 ? 6 : undefined}
       style={({ pressed }) => [
         estilos.boton,
         {

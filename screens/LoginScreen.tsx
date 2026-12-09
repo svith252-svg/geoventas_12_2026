@@ -582,7 +582,16 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
               >
                 <View style={[styles.heroOverlay, { backgroundColor: heroOverlayColor }]} />
 
-                <View style={styles.heroContent}>
+                <View
+                  style={[
+                    styles.heroContent,
+                    width < 480
+                      ? { paddingHorizontal: 16 }
+                      : width < 720
+                        ? { paddingHorizontal: 24 }
+                        : undefined,
+                  ]}
+                >
                   {/* Cabecera Hero */}
                   <View style={styles.heroHeader}>
                     <View style={styles.heroLogoWrapper}>
@@ -716,6 +725,11 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
               styles.formColumn,
               isTabletOrMobile && styles.formColumnSingle,
               isCompactWidth && styles.formColumnCompact,
+              width < 480
+                ? { paddingHorizontal: 16 }
+                : width < 720
+                  ? { paddingHorizontal: 24 }
+                  : undefined,
               { backgroundColor: tokens.superficie },
             ]}
           >

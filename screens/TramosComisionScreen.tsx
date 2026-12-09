@@ -518,7 +518,7 @@ export const TramosComisionScreen: React.FC<TramosComisionScreenProps> = ({
     <View style={styles.container}>
       {/* Barra superior con navegación */}
       <View style={styles.topHeader}>
-        <View style={styles.headerLeftCol}>
+        <View style={[styles.headerLeftCol, isMobile && { minWidth: 0, width: '100%' }]}>
           <View style={styles.titleIconBadge}>
             <FileSpreadsheet size={24} color={tokens.primario} />
           </View>

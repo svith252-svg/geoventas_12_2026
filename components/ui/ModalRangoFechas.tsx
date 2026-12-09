@@ -107,7 +107,7 @@ export function ModalRangoFechas({
   const tokens = tema.tokens;
   const esOscuro = Boolean(tokens.esOscuro);
   const { width: ventanaAncho } = useWindowDimensions();
-  const esMovil = ventanaAncho < 560;
+  const esMovil = ventanaAncho < 720;
 
   const [fechaInicioTemp, setFechaInicioTemp] = useState<Date | null>(null);
   const [fechaFinTemp, setFechaFinTemp] = useState<Date | null>(null);
@@ -328,6 +328,7 @@ export function ModalRangoFechas({
               accessibilityLabel="Cerrar selector de fecha"
               style={[
                 styles.botonCerrar,
+                esMovil && { minHeight: 40 },
                 botonCerrarHover && { backgroundColor: tokens.superficieSuave },
               ]}
             >
@@ -382,7 +383,7 @@ export function ModalRangoFechas({
             <View style={styles.mesBarra}>
               <TouchableOpacity
                 onPress={() => navegarMes(-1)}
-                style={[styles.botonNavMes, { borderColor: tokens.borde }]}
+                style={[styles.botonNavMes, esMovil && { minHeight: 40 }, { borderColor: tokens.borde }]}
                 accessibilityLabel="Mes anterior"
               >
                 <ChevronLeft size={16} color={tokens.texto} />
@@ -394,7 +395,7 @@ export function ModalRangoFechas({
 
               <TouchableOpacity
                 onPress={() => navegarMes(1)}
-                style={[styles.botonNavMes, { borderColor: tokens.borde }]}
+                style={[styles.botonNavMes, esMovil && { minHeight: 40 }, { borderColor: tokens.borde }]}
                 accessibilityLabel="Mes siguiente"
               >
                 <ChevronRight size={16} color={tokens.texto} />
@@ -437,6 +438,7 @@ export function ModalRangoFechas({
                     activeOpacity={0.7}
                     style={[
                       styles.celdaDia,
+                      esMovil && { minHeight: 40 },
                       enRango && {
                         backgroundColor: tokens.primarioSuave,
                         borderRadius: 0,

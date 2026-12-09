@@ -1696,7 +1696,8 @@ const crearEstilos = (tokens: any) =>
     overflow: 'hidden',
   },
   settingsPanelWide: {
-    width: 292,
+    width: '100%',
+    maxWidth: 292,
     flexShrink: 0,
   },
   individualPanel: {

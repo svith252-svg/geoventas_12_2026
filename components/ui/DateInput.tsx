@@ -814,7 +814,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   calendarModalBox: {
-    width: 320,
+    width: '100%',
+    maxWidth: 320,
     borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 1,
